@@ -16,9 +16,9 @@ Prefer the discovered Concept tools over simple image tools when the user needs 
 
 ### Audio
 
-Use for generating sound effects or music from a textual brief, or remixing an existing instrumental music track with synchronized accompaniment (`music-remix` when exposed by the connected MCP surface). Clarify duration, style, intensity, target instruments (for remix), looping needs, and intended scene role when relevant.
+Use for generating sound effects or music from a textual brief, or remixing an existing instrumental music track with synchronized accompaniment (`music-remix` when exposed by Remote MCP; native Unreal Engine MCP currently exposes text-to-sound-effect and text-to-music only, not music remix). Clarify duration, style, intensity, target instruments (for remix), looping needs, and intended scene role when relevant.
 
-For music remix, upload local instrumental input audio through the live upload lifecycle rather than passing a local path; it works best on instrumental music rather than unaccompanied vocals or non-musical sound effects, and returns both a `mixed` track and an isolated `accompaniment` track in one run. Inspect the live definition for accepted formats, duration cap, and reservation/deferred billing.
+For music remix, upload local instrumental input audio through the live Remote MCP upload lifecycle rather than passing a local path; it works best on instrumental music rather than unaccompanied vocals or non-musical sound effects, and returns both a `mixed` track and an isolated `accompaniment` track in one run. Set `maxDurationSec` explicitly for tracks longer than the 60-second default (up to the live schema cap) to avoid truncation, and use the live cost estimator before submitting (credits are reserved from `maxDurationSec` and settled from actual processed duration). Inspect the live definition for accepted audio formats, instrument presets, and parameter ranges.
 
 Unreal import follows the live UE tools. The Blender importer accepts only `.aif`, `.aiff`, `.flac`, `.mp3`, `.ogg`, and `.wav` and adds a sound strip to the sequencer.
 
