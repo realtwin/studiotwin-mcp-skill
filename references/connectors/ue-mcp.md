@@ -40,8 +40,11 @@ StudioTwin toolkit visible under **Tools → STUDIOTWIN** in the Editor:
 | Mesh        | 3D mesh from an image reference                            | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/mesh-toolkit/ |
 | Material    | PBR material from texture/image/text references           | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/material-toolkit/ |
 | Audio       | sound effects from a text brief                            | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/audio-toolkit/ |
+| Video       | capture a Sequencer shot, generate video from a restyled Frame, import, and place in Sequencer | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/video-toolkit/ |
 
-Unreal Engine video support is upcoming.
+Builds with MCP support may also expose **ConceptLab** tools (including Frame and Video Elements Concepts) and shared upload/polling tools (`UploadAsset`, `PollStudioTwinMcpJob`). Discover the live toolsets before acting — do not assume every `3.0.0+` build exposes every toolkit.
+
+For the native Sequencer capture-to-video workflow (when the installed build exposes Video Toolkit), follow [../ue-video.md](../ue-video.md). Native Unreal Engine MCP is separate from [StudioTwin Remote MCP](remote-mcp.md); Remote MCP cannot capture from or place media in an open Sequencer.
 
 Detailed capability-selection and prompting guidance: [../capabilities.md](../capabilities.md),
 [../content-guidance.md](../content-guidance.md). Job / import / mutation handling:
@@ -58,6 +61,8 @@ Detailed capability-selection and prompting guidance: [../capabilities.md](../ca
   but advertise **no MCP tools**, so discovery finds nothing regardless of engine
   version. If the installed build is below `3.0.0`, treat MCP as unavailable and
   ask the user to update from Fab (see [Unreal onboarding](../onboarding/unreal.md)) before retrying.
+  Newer toolkits such as Video Toolkit require a matching StudioTwin plugin build
+  that exposes them; confirm availability through live tool discovery first.
 - StudioTwin UE plugin installed + enabled, with a valid `st_` API key.
 - Unreal MCP plugin (`ModelContextProtocol`) enabled; optional **All Toolsets**
   plugin to also expose Unreal's default toolsets. The Toolset Registry is a

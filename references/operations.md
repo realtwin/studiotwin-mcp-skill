@@ -61,11 +61,17 @@ An import can be partially successful. Do not hide missing components behind a g
 
 If generation succeeds but Unreal import fails, check `<ProjectRoot>/.studiotwin/` for the source file associated with the job. When the source is complete and matches the job, retry only the import stage instead of rerunning paid generation. Do not import unrelated or stale files.
 
+Some Unreal workflows (such as Video Toolkit) separate paid generation, media import, and Sequencer placement into distinct tools linked by an operation-scoped result identifier (for example `videoResultId`). Preserve that result identifier separately from polling job IDs and cloud job IDs:
+
+- Retry a failed import with the same capture path and result identifier rather than submitting a second paid generation.
+- Retry failed capture save/link recovery with the same capture asset path (or the Editor's native **Retry Save/Link** for dirty packages) rather than re-uploading.
+- Treat in-memory editor result identifiers as non-persistent across Editor restarts — complete import before restarting Unreal Editor.
+
 ## StudioTwin changes to the Unreal project
 
-Some StudioTwin workflows do more than generate remote content: they import assets, place generated world content, load animation, or create sequences in the open Unreal project.
+Some StudioTwin workflows do more than generate remote content: they import assets, place generated world content, load animation, create sequences, or add media tracks to an open Level Sequence.
 
-Before using one of these StudioTwin capabilities, identify the intended destination and confirm that the requested project or level change is in scope. Afterward, verify the created asset, actor, animation, or sequence.
+Before using one of these StudioTwin capabilities, identify the intended destination and confirm that the requested project, level, or sequence change is in scope. Afterward, verify the created asset, actor, animation, sequence, or placed track. Do not assume placement saves the modified sequence or level; disclose unsaved state unless saving was separately verified.
 
 This guidance applies to changes made by StudioTwin workflows. General Unreal editing through optional UE toolsets is outside this skill.
 
