@@ -44,6 +44,8 @@ Buy more: **[app.studiotwin.ai/dashboard/buy-credits](https://app.studiotwin.ai/
 ² Sound effect `round(max(seconds, 5) · 0.6)`; auto-duration reserves 18 credits
 (30 s max) upfront and refunds the unused remainder after generation.
 
-When quoting a cost to a user before a paid call, prefer the number the **live
-tool definition** returns; fall back to these figures only as a rough estimate and
-say so.
+When quoting a cost to a user before a paid call, use only the active
+connector's live cost estimator or live tool definition. Do not fall back to
+these historical onboarding figures for spend approval; if the active connector
+provides no live estimate or formula, report the cost as unknown before asking
+for permission.

@@ -12,7 +12,7 @@ Use this guide to map user intent to live StudioTwin capabilities. The categorie
 
 Use for creating or working with StudioTwin Concepts. A **Concept** is a domain object that keeps its own lifecycle, assets, active-asset state, and operations under a durable Concept identity. When the user needs to visually review a Concept, suggest using ConceptLab. ConceptLab is the visual workflow for creating and editing Concepts; it is not the Concept object, and a simple generated image does not carry the same state or identity.
 
-Prefer the discovered Concept tools over simple image tools when the user needs to edit a Concept asset, preserve a consistent Concept reference across iterations or downstream work, or continue from the Concept's active asset. Use a simple image tool only when the requested deliverable is a standalone image and no Concept lifecycle is needed. Inspect the live Concept tool definitions before acting; do not infer tool names, schemas, costs, lifecycle values, or operation availability from this guide.
+Prefer the discovered Concept tools over simple image tools when the user needs to edit a Concept asset, preserve a consistent Concept reference across iterations or downstream work, or continue from the Concept's active asset. Use a simple image tool only when the requested deliverable is a standalone image and no Concept lifecycle is needed. Inspect the live Concept tool definitions before acting; do not infer tool names, schemas, costs, lifecycle values, or operation availability from this guide. Connector contracts differ by host (for example, Remote MCP supports atomic `create_and_generate` for `frame` Concepts, whereas native Unreal MCP requires separate draft creation, attachment, binding, and specialized generation).
 
 ### Audio
 
@@ -44,18 +44,18 @@ Verify which maps and host assets were actually produced. Do not assume every ad
 
 ### Meshes
 
-Use for image-driven 3D generation and import. The Blender importer accepts only `.glb`; Unreal import follows the live UE tools.
+Use for image-driven 3D generation, auto-rigging, retopology, and import. The Blender importer accepts only `.glb`; Unreal import follows the live UE tools.
 
 For three.js, WebGPU, or browser delivery, also follow the [three.js destination guidance](destinations/threejs.md).
 
-If the selected StudioTwin connector does not provide a tool to generate the required source image, obtain one separately. For Unreal, use this sequence:
+If the selected StudioTwin connector does not provide a tool to generate the required source image, obtain one separately. Never pass a raw local file path directly to a generation tool:
 
-1. **User:** Provide the source image. OR **Agent:** Generate an image with any other tool based on user's description.
-2. **User or agent:** Import the image into the Unreal project using an available Unreal import workflow.
-3. **Agent:** Verify the imported image asset and its UE object path.
-4. **Agent:** Use that project asset as the source for the discovered StudioTwin mesh tool.
+- **Unreal Engine (native UE MCP):** upload a local `.png`/`.jpg` directly via the shared `UploadAsset` tool (`sourceType: "ExternalFile"`) — or an existing `UTexture2D` via `sourceType: "UnrealAsset"` — poll with `PollStudioTwinMcpJob`, and pass the returned `assetId` as `studioTwinAssetId` to the discovered mesh tool. Importing a local PNG into the Unreal project first is not required.
+- **Remote MCP / Blender:** upload the local source image through the live upload lifecycle and pass the required asset reference form.
 
-For hosted generation, upload a local source image through the live upload lifecycle rather than passing its path to the service. After generation and any authorized import, verify UE object paths and classes or Blender object and mesh datablocks, plus materials, textures, scale, orientation, and missing roles as applicable.
+Where the connected surface exposes auto-rigging or retopology (`AutoRig`, `Retopology`, `LoadAutoRiggedMesh` on UE MCP; `blender-auto-rig`, `tripo-auto-rig`, `tripo-retopology`, `tripo-rig-check` on Remote MCP), inspect the live definitions for supported input formats, pose expectations, and face-limit ranges. Treat 0-credit checks such as `tripo-rig-check` as asynchronous job submissions rather than read-only discovery, and always use the live StudioTwin cost estimator rather than provider-credit figures mentioned in schema prose. Note that `blender-auto-rig` is a cloud rigging function, not a StudioTwin Blender addon importer.
+
+After generation and any authorized import, verify UE object paths and classes or Blender object and mesh datablocks, plus materials, textures, scale, orientation, topology, and missing roles as applicable.
 
 ### Motion and animation
 
