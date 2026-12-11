@@ -49,7 +49,7 @@ current addon importer can consume after the output is downloaded.
 | Environment | HDR environment maps from text or image; upscale, outpaint, and derive worlds | Apply supported `.hdr` or `.png` environment outputs; select other outputs by their actual format | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/environment-toolkit/ |
 | Mesh | 3D mesh from an image reference | Import supported `.glb` outputs | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/mesh-toolkit/ |
 | Material | PBR material from texture, image, or text references | Build a new unassigned material from supported PBR texture maps | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/material-toolkit/ |
-| Audio | Sound effects from a text brief | Add supported audio outputs to the Blender sequencer | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/audio-toolkit/ |
+| Audio | Sound effects and music from a text brief; instrumental music remix/accompaniment | Add supported audio outputs to the Blender sequencer | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/audio-toolkit/ |
 
 Blender video support is upcoming.
 

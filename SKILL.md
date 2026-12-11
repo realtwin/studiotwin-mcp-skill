@@ -1,6 +1,6 @@
 ---
 name: "studiotwin-mcp"
-description: "Operate StudioTwin's cloud asset-generation platform — Concepts, environment maps, PBR materials, 3D meshes, character motion, sound effects, video — through MCP. Covers the live Unreal Engine, Remote MCP, and Blender addon workflows, plus onboarding a user into StudioTwin. Use when generating assets for Unreal, Blender, or 3D-web/virtual-production work."
+description: "Operate StudioTwin's cloud asset-generation platform — Concepts, environment maps, PBR materials, 3D meshes, character motion, audio (sound effects, music, music remix), video — through MCP. Covers the live Unreal Engine, Remote MCP, and Blender addon workflows, plus onboarding a user into StudioTwin. Use when generating assets for Unreal, Blender, or 3D-web/virtual-production work."
 author: RealTwin Solutions Inc.
 version: "1.6.0"
 license: MIT

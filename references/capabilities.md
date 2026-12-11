@@ -16,7 +16,11 @@ Prefer the discovered Concept tools over simple image tools when the user needs 
 
 ### Audio
 
-Use for generating sound effects from a textual brief. Clarify duration, style, intensity, looping needs, and intended scene role when relevant. Unreal import follows the live UE tools. The Blender importer accepts only `.aif`, `.aiff`, `.flac`, `.mp3`, `.ogg`, and `.wav` and adds a sound strip to the sequencer.
+Use for generating sound effects or music from a textual brief, or remixing an existing instrumental music track with synchronized accompaniment (`music-remix` when exposed by the connected MCP surface). Clarify duration, style, intensity, target instruments (for remix), looping needs, and intended scene role when relevant.
+
+For music remix, upload local instrumental input audio through the live upload lifecycle rather than passing a local path; it works best on instrumental music rather than unaccompanied vocals or non-musical sound effects, and returns both a `mixed` track and an isolated `accompaniment` track in one run. Inspect the live definition for accepted formats, duration cap, and reservation/deferred billing.
+
+Unreal import follows the live UE tools. The Blender importer accepts only `.aif`, `.aiff`, `.flac`, `.mp3`, `.ogg`, and `.wav` and adds a sound strip to the sequencer.
 
 ### Environments and worlds
 
