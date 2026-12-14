@@ -4,7 +4,7 @@
 
 The live MCP definitions are the authority for function names, fields, defaults, accepted values, limits, costs, and output shape. Names and limits below help you choose a path. They are not a schema. If a live definition differs from this page, follow the live definition and see [troubleshooting](troubleshooting.md#a-tool-differs-from-this-guide). The one exception is a value that a definition lists but this page marks as unsupported by the current tool, such as depth, canny, or pose control on LTX-2.5. Do not use it.
 
-For capturing a Sequencer shot, generating video, importing, and placing media inside Unreal Engine, use the native [Unreal Engine Video Toolkit workflow](ue-video.md) instead — Remote MCP cannot capture from or place media in an open Sequencer. StudioTwin video support for Blender is upcoming; this page does not cover Blender import.
+For capturing a Sequencer shot, generating video, importing, and placing media inside Unreal Engine, use the native [Unreal Engine Video Toolkit workflow](ue-video.md) instead — Remote MCP cannot capture from or place media in an open Sequencer. For a Blender shot, use the [Blender Video Toolkit workflow](blender-video.md) to capture and package the control source before this cloud workflow.
 
 ## What a video generation needs
 
@@ -64,7 +64,7 @@ Decide the output size, fps, and frame count first, because the source must cove
 
 **Control video.** A control video is uploaded through the same Remote MCP upload lifecycle as any other file. No separate video upload tool exists. Upload the colour or layout render as an MP4, complete the upload without `entries`, and confirm that the completed asset's type is `video`. StudioTwin currently classifies only `.mp4` files as `video`. Pass it in `controlVideo` as `vpc::assets/<uuid>`. A control video carries no depth pass. The live definitions do not list accepted codecs. If a file is rejected, report the error rather than converting it repeatedly.
 
-**Image sequence.** The live definitions accept a StudioTwin `image_sequence` asset: a TAR archive that StudioTwin validates on upload completion, which requires the archive's ordered entries. It carries the colour frames and, optionally, a depth pass. The archive layout, frame naming, ordering, image format, depth-pass format, and metadata are not published in the live definitions or the public StudioTwin docs. Do not assemble one from guesswork. Use an existing validated `image_sequence` asset or a control video. Otherwise, tell the user that sequence packaging is not yet publicly specified.
+**Image sequence.** When the connected definitions accept a StudioTwin `image_sequence`, reuse a validated asset or package a completed [Blender Video Toolkit capture](blender-video.md). Upload the TAR and supply its ordered `entries` at completion; keep the index JSON local. Verify the completed asset type is `image_sequence` and pass its asset reference as `controlSequence`. If you do not have a supported package or asset, use a control video rather than guessing an archive format.
 
 ## 4. Prepare the concept frame
 

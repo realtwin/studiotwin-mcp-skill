@@ -18,10 +18,11 @@ StudioTwin reaches the same cloud generation backend through different MCP surfa
 
 - **Unreal Engine — live, primary.** StudioTwin UE plugin via Epic's Unreal MCP plugin, served locally inside the Editor. [references/connectors/ue-mcp.md](references/connectors/ue-mcp.md)
   - Capturing a Sequencer shot and generating, importing, or placing video in Unreal Editor: also read [references/ue-video.md](references/ue-video.md).
-- **Remote MCP — live.** Host-agnostic, editor-free access to the same cloud backend. It can operate standalone and is also required by Blender. [references/connectors/remote-mcp.md](references/connectors/remote-mcp.md)
+- **Remote MCP — live.** Host-agnostic, editor-free access to the cloud backend. Also required for Blender's StudioTwin cloud operations, not local capture. [references/connectors/remote-mcp.md](references/connectors/remote-mcp.md)
   - Building for three.js, WebGPU, or a browser: also read [references/destinations/threejs.md](references/destinations/threejs.md).
   - Generating video without an Editor: also read [references/video.md](references/video.md).
-- **Blender — released.** StudioTwin Remote MCP handles cloud activity, official Blender MCP provides Editor access, and the StudioTwin Blender addon applies supported downloaded files. [references/connectors/blender-mcp.md](references/connectors/blender-mcp.md)
+- **Blender.** Official Blender MCP provides Editor access; the released StudioTwin Blender addon imports supported downloaded files. [references/connectors/blender-mcp.md](references/connectors/blender-mcp.md)
+  - Capturing and packaging a shot with a build that supports Video Toolkit: read [references/blender-video.md](references/blender-video.md).
 
 Regardless of connector, the operating policy below applies. If the host exposes a StudioTwin surface not yet documented here, connect, discover live tools, and treat those definitions as authoritative.
 
@@ -34,7 +35,7 @@ Regardless of connector, the operating policy below applies. If the host exposes
 If any account, credential, connection, plugin, or addon setup is incomplete, follow one complete route below. [references/setup.md](references/setup.md) remains the shared router and verification reference; the linked onboarding pages own setup details. The user performs setup actions; the agent explains, attempts connection and discovery, and verifies only what the connected surface reports. Never ask for the API key in chat.
 
 - **Remote MCP / no DCC:** [register and create an API key](references/onboarding/register.md) → [Remote MCP connection](references/onboarding/remote-mcp.md) → [Remote MCP runtime](references/connectors/remote-mcp.md). Remote MCP can operate standalone.
-- **Blender:** [register and create an API key](references/onboarding/register.md) → [Remote MCP connection](references/onboarding/remote-mcp.md) → [official Blender MCP and StudioTwin Blender addon setup](references/onboarding/blender.md) → [Blender runtime](references/connectors/blender-mcp.md). Do not skip Remote MCP: it owns Blender's StudioTwin cloud operations.
+- **Blender:** [Install and verify the Blender components](references/onboarding/blender.md) for local work. For StudioTwin cloud operations, first [register and create an API key](references/onboarding/register.md) and [connect Remote MCP](references/onboarding/remote-mcp.md).
 - **Unreal Engine:** [register and create an API key](references/onboarding/register.md) → [StudioTwin UE plugin and Unreal MCP setup](references/onboarding/unreal.md) → [Unreal runtime](references/connectors/ue-mcp.md). This route is independent of Remote MCP and requires Unreal Engine 5.8 or newer plus StudioTwin `3.0.0+` for native Unreal MCP; the plugin build must match the engine version.
 
 ## Start every session
@@ -45,7 +46,7 @@ If any account, credential, connection, plugin, or addon setup is incomplete, fo
 - `studiotwin_*` platform tools over a remote connection with no editor → **Remote MCP**: [references/connectors/remote-mcp.md](references/connectors/remote-mcp.md).
 - Building for three.js, WebGPU, or a browser after Remote MCP → also read [references/destinations/threejs.md](references/destinations/threejs.md).
 - Generating video through Remote MCP → also read [references/video.md](references/video.md).
-- Hosted `studiotwin_*` platform tools plus official Blender MCP tools such as `execute_blender_code`, with Blender changes performed through the StudioTwin Blender addon → **Blender**: [references/connectors/blender-mcp.md](references/connectors/blender-mcp.md).
+- Official Blender MCP tools such as `execute_blender_code`, with StudioTwin work performed through the enabled addon → **Blender**: [references/connectors/blender-mcp.md](references/connectors/blender-mcp.md). For local shot capture, use [references/blender-video.md](references/blender-video.md) even when no Remote MCP connection is present.
 - No StudioTwin tools, or any required layer is incomplete → route through [references/setup.md](references/setup.md). Do not assume Unreal.
 
 Once placed on an already connected surface, route directly to its connector runtime file above. Pull other references only as needed: [capabilities](references/capabilities.md), [operations](references/operations.md), [content-guidance](references/content-guidance.md), [troubleshooting](references/troubleshooting.md).

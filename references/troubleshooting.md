@@ -16,6 +16,8 @@ Do not guess missing server commands, ports, or package locations.
 
 If official Blender MCP tools are present but no StudioTwin Remote MCP tools appear,
 the local Blender bridge is connected but cloud generation is not configured.
+For [local shot capture and packaging](blender-video.md), no Remote MCP setup is needed.
+For cloud operations:
 
 1. Confirm the Remote MCP server entry is present in the active MCP client's configuration.
 2. Confirm the API key is active and supplied through the client's secret or

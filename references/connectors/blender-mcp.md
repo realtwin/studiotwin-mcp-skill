@@ -1,8 +1,8 @@
 # Connector: Blender MCP
 
-**Status: released.** The workflow uses StudioTwin Remote MCP, official Blender MCP,
-and the StudioTwin Blender addon. Remote MCP can operate standalone; Blender
-depends on it.
+**Asset import is released.** StudioTwin Remote MCP handles cloud operations.
+The official Blender MCP and StudioTwin Blender addon handle local work. Shot
+capture and packaging require a [build with Video Toolkit support](../blender-video.md).
 
 ## What it is
 
@@ -13,7 +13,7 @@ StudioTwin reaches Blender through four cooperating parts:
 | StudioTwin Remote MCP | Owns all StudioTwin cloud generation, uploads, cost estimates, jobs, asset resolution, and downloads. |
 | Agent | Orchestrates the live tools and securely transfers files between the hosted service and the local machine. |
 | Official Blender MCP | Provides read-only scene inspection (`get_scene_info`, `get_object_info` where exposed) and runs Python in the open Blender process through `execute_blender_code`. |
-| StudioTwin Blender addon | Applies supported local files to the Blender scene through deterministic importer functions. |
+| StudioTwin Blender addon | Imports supported local files and, in Video Toolkit builds, captures and packages frames locally. |
 
 The StudioTwin Blender addon is **not** an MCP server. It performs no network
 requests, stores no API key, and does not manage generation jobs. It accepts
@@ -51,7 +51,7 @@ current addon importer can consume after the output is downloaded.
 | Material | PBR material from texture, image, or text references | Build a new unassigned material from supported PBR texture maps | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/material-toolkit/ |
 | Audio | Sound effects and music from a text brief; instrumental music remix/accompaniment | Add supported audio outputs to the Blender sequencer | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/audio-toolkit/ |
 
-Blender video support is upcoming: the StudioTwin Blender addon has no video importer (`import_audio` is not a workaround for video). To stylize a Blender shot today, treat native Blender camera rendering, Remote MCP video generation ([../video.md](../video.md)), and manual/native Video Sequence Editor placement as separate stages.
+The addon can [capture and package a shot](../blender-video.md) in Video Toolkit builds, but it has no video importer. Place generated video manually in the Video Sequence Editor; `import_audio` is not a video importer.
 
 Generation, downloading, Blender import, material assignment, scene placement,
 and rendering are separate stages. A request for one does not authorize the
@@ -66,8 +66,9 @@ others.
   supported output files, then use Blender MCP to call the matching importer.
 - **Generate and import:** complete and verify generation first, then download
   and import the supported result.
+- **Capture and package a Blender shot:** use the [Blender Video Toolkit workflow](../blender-video.md). Connect Remote MCP only if continuing into cloud operations.
 - **Ordinary Blender work:** this connector does not apply unless the request
-  involves StudioTwin generation or StudioTwin assets.
+  involves StudioTwin generation, StudioTwin assets, or Video Toolkit capture.
 
 Motion and animation generation and download are available through Remote MCP.
 StudioTwin Blender motion import is **in

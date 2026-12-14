@@ -75,7 +75,7 @@ Use for generating an MP4 clip from a colour or layout control source, a prompt,
 
 - **Unreal Engine (native UE MCP):** when the connected UE 5.8+ Editor exposes Video Toolkit, follow the [Unreal Engine Video Toolkit workflow](ue-video.md) to capture a Sequencer shot, restyle a Frame, generate and import the MP4, and optionally place it in Sequencer.
 - **Remote MCP (cloud / editor-free):** when the connected Remote MCP surface exposes the video functions, follow the [video workflow](video.md) to choose a model, prepare the control source and concept frame, set an explicit frame count, estimate, and verify the downloaded MP4. Remote MCP cannot capture from or place media in an open Sequencer.
-- **Blender:** video support is upcoming.
+- **Blender:** use the [Blender Video Toolkit workflow](blender-video.md) to capture and package a shot when the installed addon exposes capture support. Remote MCP handles optional upload and generation; the Blender addon does not automatically import or place the MP4.
 
 ### Job status
 
