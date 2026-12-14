@@ -67,7 +67,11 @@ Motion workflows may impose strict frame-rate, frame-span, range, skeleton, and 
 
 ### Video
 
-Use for generating an MP4 clip from a colour or layout control video or image-sequence asset, a prompt, and one concept frame. The concept frame is usually the active output asset of a ConceptLab `frame` Concept. Video generation and download run through Remote MCP when the live tool list exposes the video functions. Unreal Engine and Blender video support is upcoming. Follow the [video workflow](video.md) to choose a model, prepare the control source and concept frame, set an explicit frame count, estimate, and verify the file.
+Use for generating an MP4 clip from a colour or layout control source, a prompt, and one concept frame (usually the active output asset of a ConceptLab `frame` Concept):
+
+- **Unreal Engine (native UE MCP):** when the connected UE 5.8+ Editor exposes Video Toolkit, follow the [Unreal Engine Video Toolkit workflow](ue-video.md) to capture a Sequencer shot, restyle a Frame, generate and import the MP4, and optionally place it in Sequencer.
+- **Remote MCP (cloud / editor-free):** when the connected Remote MCP surface exposes the video functions, follow the [video workflow](video.md) to choose a model, prepare the control source and concept frame, set an explicit frame count, estimate, and verify the downloaded MP4. Remote MCP cannot capture from or place media in an open Sequencer.
+- **Blender:** video support is upcoming.
 
 ### Job status
 

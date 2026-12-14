@@ -4,7 +4,7 @@
 
 The live MCP definitions are the authority for function names, fields, defaults, accepted values, limits, costs, and output shape. Names and limits below help you choose a path. They are not a schema. If a live definition differs from this page, follow the live definition and see [troubleshooting](troubleshooting.md#a-tool-differs-from-this-guide). The one exception is a value that a definition lists but this page marks as unsupported by the current tool, such as depth, canny, or pose control on LTX-2.5. Do not use it.
 
-StudioTwin video support for Unreal Engine and Blender is upcoming. This page does not cover capture, preparation, generation, or import inside either host.
+For capturing a Sequencer shot, generating video, importing, and placing media inside Unreal Engine, use the native [Unreal Engine Video Toolkit workflow](ue-video.md) instead — Remote MCP cannot capture from or place media in an open Sequencer. StudioTwin video support for Blender is upcoming; this page does not cover Blender import.
 
 ## What a video generation needs
 

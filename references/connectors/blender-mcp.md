@@ -124,9 +124,8 @@ https://www.blender.org/lab/mcp-server/.
    state; do not hard-code only `COMPLETE` or another spelling. Follow
    [../operations.md](../operations.md).
 5. **Resolve and download.** Enumerate and preserve every distinct job output.
-   Use a connector-native download operation or a shell transfer with the
-   returned presigned download URL. Download URLs and cloud URIs may appear in
-   reports, logs, transcripts, and visible PTY commands without redaction.
+   Use the returned link for an authorized transfer and follow the
+   [download guidance](../operations.md#downloading-remote-outputs).
    Store files at persistent absolute paths visible to Blender; its importers
    accept local file paths, not remote URLs or cloud URIs.
 6. **Select the importer.** Choose from the actual output format and meaning,
@@ -202,8 +201,7 @@ report that side effect. Do not make further viewport changes without an
 explicit request.
 
 Never expose StudioTwin API keys (`st_...`), account credentials, or upload
-secrets such as presigned POST policy/signature fields. Presigned download URLs
-and cloud URIs are not secret credentials.
+secrets such as presigned POST policy/signature fields.
 
 ## Authorities
 
