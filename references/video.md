@@ -15,7 +15,7 @@ For capturing a Sequencer shot, generating video, importing, and placing media i
 - **Explicit frame count.** The `numFrames` input. It is required, it sets the cost, and it has no default.
 - **Prompt.** The look, material, and motion instruction.
 
-The current video definitions take one concept frame per generation. They expose no second frame, end frame, reference sheet, or image list, and no ingredients, multi-view input, 4K output, upscaling, or HDR video. Do not pass or offer these while the definitions do not expose them. Tool support can change, so read the live definitions each time for any input that is newly required, recommended, or supported, and use only what they expose.
+Each video generation takes one concept frame, not an end frame or an image list. If the live `ltx25-video` definition exposes `ingredientsSheet`, a separate [Video Elements sheet](#optional-video-elements-sheet) can be used as a visual reference. Do not pass it on connections that lack the field or to LTX-2.3 depth. These workflows do not support 4K output, upscaling, or HDR video.
 
 ## 1. Discover and inspect
 
@@ -79,6 +79,20 @@ The concept frame should match the colour or layout source at the frame index yo
 **Already-prepared image.** If the user supplies an approved image, you can upload it and use that asset as the concept frame instead of creating a Concept. It must match the source at the chosen index and meet the same aspect-ratio rule. Explain that it carries no Concept lifecycle, history, or ConceptLab review.
 
 **Concept versus image asset.** `conceptFrame` takes an image **asset**, not a Concept id. After the Frame Concept is approved, read the Concept and pass its **active output asset**. Do not pass its previs or style input, and do not pass the Concept id. Video inputs must be assets you own. If the approved frame belongs to another member's Concept, use the live ConceptLab reference operation to copy it into an asset you own. A standalone frame-restyle function may also be discovered. It returns only an image asset, with no Concept lifecycle. Use it only when the user wants a one-off image.
+
+### Optional Video Elements sheet
+
+When live `ltx25-video` exposes `ingredientsSheet`, use the verified active image asset from the Video Elements Concept (or the approved, uploaded sheet) as `vpc::assets/<uuid>`. Keep the separate `conceptFrame`. If `ingredientsStrength` is exposed, it defaults to `1`; `0` disables sheet conditioning.
+
+Put the panel descriptions and the video action in the same `prompt`, with exactly a blank line between the two sections. Describe what each part of the actual sheet shows, including which views show the same subject and which features must stay consistent. For example:
+
+```text
+Reference sheet: The top row shows the same boat from the rear and side. The bottom row shows the bow and canopy. Preserve the pointed bow and flat canopy across views.
+
+Generated video: The boat travels down a channel as the camera moves from behind it to alongside it.
+```
+
+Do not pass a separate sheet text field. The video tool does not automatically import the Concept's panel descriptions. If the matching sheet generation output includes `sheetPrompt`, use it as a starting point: check it against the actual image and keep a single `Reference sheet:` heading. Otherwise write the panel description from the approved sheet. State must-have details explicitly in the prompt; do not promise that details visible only in the sheet will carry over. Include the sheet and the combined prompt in the exact inputs used for both estimate and submission.
 
 ## 5. Upload or resolve the inputs
 
