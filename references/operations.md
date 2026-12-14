@@ -32,12 +32,13 @@ Do not promise a runtime unless the live tool or service supplies one. A polling
 
 ## Downloading remote outputs
 
-Job-status responses may contain short-lived presigned download URLs for private
-bucket outputs. Use them normally to download or preview outputs, through a
-connector-native operation or a shell transfer. These delivery links and
-`s3://` / other cloud URIs are not secret credentials: they may appear in chat,
-forwarded tool results, transcripts, logs, reports, and visible PTY commands
-without redaction or hidden-input handling.
+Job responses may include short-lived presigned download links. Anyone holding
+one can use the access it grants while it is valid. Use it for the authorized
+download or preview, preferably through the connector. If you transfer it by
+shell, pass the link without exposing it in visible commands, history, or logs.
+Do not copy raw links into reports, transcripts, or forwarded tool results.
+Share a link directly only when delivering the asset to an authorized recipient.
+An unsigned cloud URI identifies a location; it is not itself a signed link.
 
 Download files to local disk before passing them to a local-only importer.
 If a download URL expires, re-resolve the existing asset UUID for a fresh URL;
@@ -65,7 +66,7 @@ Some Unreal workflows (such as Video Toolkit) separate paid generation, media im
 
 - Retry a failed import with the same capture path and result identifier rather than submitting a second paid generation.
 - Retry failed capture save/link recovery with the same capture asset path (or the Editor's native **Retry Save/Link** for dirty packages) rather than re-uploading.
-- Treat in-memory editor result identifiers as non-persistent across Editor restarts — complete import before restarting Unreal Editor.
+- Complete import and any requested placement before restarting Unreal Editor or replacing the retained result. The result ID will no longer work afterward.
 
 ## StudioTwin changes to the Unreal project
 
@@ -90,6 +91,5 @@ Keep a concise execution record containing:
 - mutations made;
 - warnings, partial results, and verification status.
 
-Exclude API keys, account credentials, and presigned POST upload policy/signature
-fields. Presigned download URLs and cloud URIs may be recorded without redaction;
-keep the asset UUID as the durable reference because download URLs expire.
+Exclude API keys, account credentials, presigned upload secrets, and presigned
+download links. Keep the asset UUID as the durable reference.

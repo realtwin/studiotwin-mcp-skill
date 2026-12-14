@@ -1,111 +1,61 @@
 # Unreal Engine Video Toolkit workflow
 
-**Status: guidance.** This page sequences the native Unreal Engine Video Toolkit workflow through [Unreal Engine MCP](connectors/ue-mcp.md): discover the live tools, capture a focused Sequencer Camera Cut locally, upload the capture and control still separately, restyle a Frame Concept, generate video after spend approval, import the MP4, and optionally place it back in Sequencer. The operating policy in [`SKILL.md`](../SKILL.md) and the lifecycle rules in [operations](operations.md) still apply.
+Use the native Video Toolkit to capture a Sequencer shot, restyle its control frame, generate an MP4, and import it into Unreal Editor. Place it back in Sequencer only if requested. For cloud video generation without an open Editor, use the [Remote MCP video workflow](video.md).
 
-Live MCP tool definitions are the authority for exact tool names, parameters, enum values, defaults, costs, and limits. Discover and inspect the live definitions before every session and before calling any tool. If a live definition differs from this page, follow the live definition and see [troubleshooting](troubleshooting.md#a-tool-differs-from-this-guide).
+## Before you start
 
-## Connector boundary and prerequisites
-
-- **Native Unreal Editor MCP only.** This workflow runs inside the intended Unreal Editor through Epic's Unreal MCP plugin (`ModelContextProtocol`), normally at `http://127.0.0.1:8000/mcp`.
-- **Separate from Remote MCP.** [StudioTwin Remote MCP](connectors/remote-mcp.md) cannot capture from Sequencer, upload a StudioTwin Capture object, import media assets into Unreal, or place media tracks in the open Sequencer. For editor-free cloud video generation, use [references/video.md](video.md).
-- **Version and build requirements.** Requires **Unreal Engine 5.8 or newer** and a matching **StudioTwin UE plugin build that exposes the Video Toolkit toolset**. Do not assume every `3.0.0+` build includes Video Toolkit; confirm through live tool discovery first.
-- **Editor state.** Keep the intended project, map, and Level Sequence open in Unreal Editor. The focused sequence must contain an authored Camera Cut with a valid camera binding and a StudioTwin control marker.
-- **Explicit stage gates.** Local capture, remote upload, Frame Concept generation, paid video generation, media import, and Sequencer placement are separate stages. Authorization for one stage does not authorize the next.
+- Connect to the intended project through [Unreal Engine MCP](connectors/ue-mcp.md). Use Unreal Engine 5.8 or newer and a matching StudioTwin plugin build that exposes the required tools. Remote MCP cannot capture from or place media in the open Sequencer.
+- Follow the [operating policy](../SKILL.md#operating-policy). Capture, upload, paid Frame and video generation, import, placement, and saving have separate effects. Confirm the scope before acting; approval for one stage does not approve the next.
 
 ## 1. Discover live tools first
 
-Epic's Unreal MCP plugin exposes tools through three top-level meta-tools: `list_toolsets`, `describe_toolset(toolset_name)`, and `call_tool(toolset_name, tool_name, arguments)`. Pass the bare method name as `tool_name` (without the toolset prefix shown in `describe_toolset`), use the live **lower-camelCase** JSON argument keys (enum literals stay `PascalCase`), and parse each tool's serialized string `returnValue` (which may itself contain JSON or a bare job ID).
+Use the discovery tools offered by the connected Editor. Before acting, confirm the tools needed for every requested stage and its prerequisites. For the full workflow, check Video Toolkit, shared upload and polling, and Frame Concept tools. If a required tool is missing, report which stage is blocked before starting; do not substitute another connector or silently run a partial workflow.
 
-Before taking any action, discover the live toolsets exposed by the connected Editor and read the schemas for:
-
-- **Video Toolkit (`StVideoEditor.StVideoMcpToolset`):** `GetVideoCaptureProfiles`, `SetVideoControlFrame`, `CaptureVideoShotLocally`, `GetVideoCaptureDetails`, `GenerateVideo`, `ImportVideoResult`, `PlaceImportedVideo`;
-- **ConceptLab (`StConceptLabEditor.StConceptLabMcpToolset`):** `CreateConcept`, `AttachAsset`, `ReferenceConceptAsset`, `SetFramePrevis`, `GenerateFrameConcept`, `GetConcept`, `GetConceptStatus`, and separate Video Elements tools;
-- **Shared upload and polling (`StudioTwinEditor.StMcpJobToolset`):** `UploadAsset`, `PollStudioTwinMcpJob`.
-
-If the Video Toolkit tools are not advertised, stop and report that the connected Editor build does not expose them. Do not improvise Sequencer capture or placement through another connector.
+Tool names below help you identify the right operation. Use the live definitions for the exact invocation, argument names, enum values, defaults, and results. If the live definitions differ, see [troubleshooting](troubleshooting.md#a-tool-differs-from-this-guide).
 
 ## 2. Capture the Sequencer shot locally
 
-Work against the **focused Level Sequence** using its exact Unreal object path. Focus changes are not followed implicitly.
+After discovery, confirm that the intended map is open and the focused Level Sequence has the target Camera Cut and a valid camera binding. If not, ask the user to open the map or focus the sequence before continuing. Use the exact object path of that Level Sequence; focus changes are not followed implicitly.
 
-1. **Discover capture presets.** Call `GetVideoCaptureProfiles` with `{}` (read-only; no settings changes or network calls) to read valid `profile` (`Model25` or `Depth23`), exact `resolution` preset names (`Fixed` for `Depth23`), and integer `fps` presets.
-2. **Set the control marker if needed.** If the focused sequence does not yet have a StudioTwin control marker inside the target Camera Cut, call `SetVideoControlFrame` with the exact focused `sequencePath` and `tickFrame` (in sequence ticks, not a capture-frame index). `replaceExisting` defaults to `false`; do not replace existing StudioTwin control markers without explicit permission.
-3. **Preview with `dryRun: true` first.** Call `CaptureVideoShotLocally` with `sequencePath`, `profile`, `resolution`, `fps`, and `dryRun: true` (the schema default is `false`). Inspect the returned settings, cut bounds, `frameCount`, `controlFrameIndex`, and any `blocker`. Dry run does not render, write files, or create a job. Do not expect MCP to repair a Camera Cut or modify sequence settings — resolve reported blockers first.
-4. **Run local capture.** Only when dry run reports `canCapture: true`, call `CaptureVideoShotLocally` with `dryRun: false`. Capture blocks the Editor while rendering locally and returns a job ID. Poll it with `PollStudioTwinMcpJob` (`{"jobId": "<id>"}`) until terminal.
-5. **Preserve the outputs.** Record `captureAssetPath` (exact StudioTwin Capture object path) and `controlImagePath` (absolute local PNG path). Local capture creates disk files and the Capture asset; it **does not upload or generate anything**.
-
-Use `GetVideoCaptureDetails` (`capturePath`, optional `frameIndex`, `depth`, `validateAllFrames`) at any point (read-only) to inspect capture metadata, manifest validity, persisted `sequenceAssetId`, local artifact availability, or specific frame paths without writing or resizing files.
+1. **Choose capture settings.** Use `GetVideoCaptureProfiles` to find the supported profile, resolution, and frame rate.
+2. **Check the control marker.** Verify whether a StudioTwin marker already exists in the sequence and whether it is inside the intended cut. If you cannot verify that state, stop and ask the user to confirm it. Keep a marker already inside the cut. Use `SetVideoControlFrame` to add a missing marker only with approval, or replace a marker outside the cut only with explicit permission to replace it. Use sequence ticks, not a capture-frame index.
+3. **Preview first.** Run `CaptureVideoShotLocally` in dry-run mode. Check the effective settings, shot bounds, and control frame. Dry run does not render or write files. Resolve any blockers before capture; the tool does not repair cuts or change sequence settings.
+4. **Capture and verify.** When the preview says the shot can be captured, run capture with the same settings. The Editor blocks while rendering locally. Poll the returned job ID with `PollStudioTwinMcpJob` and proceed only after success. Keep the exact Capture object path (`captureAssetPath`) and local control PNG path (`controlImagePath`). Capture creates local outputs only; it does not upload them.
 
 ## 3. Upload the sequence and control still separately
 
-Use the shared `UploadAsset` tool for both inputs and poll each returned job ID with `PollStudioTwinMcpJob`.
-
-### Image sequence (StudioTwin Capture)
-
-1. Call `UploadAsset` with `sourceType: "UnrealAsset"` and `source: "<captureAssetPath>"`.
-2. **Do not pass the local `.tar` file or entry offsets.** The plugin validates the Capture manifest and handles sequence packaging and upload from the Capture object.
-3. On completion, inspect `assetId`, `captureId`, `associationPersisted`, `localAssetSaved`, and `localError`, and confirm the sequence `assetId` is saved and linked on the Capture asset (check with `GetVideoCaptureDetails` if needed) before generating video.
-4. **Recover save/link without re-uploading.** If the remote upload succeeded (`assetId` returned) but local persistence failed or needs verification, retry `UploadAsset` with `sourceType: "UnrealAsset"` and the exact same `source` object path to recover the known remote ID without uploading again. If the capture package is already dirty, MCP does not auto-save it — ask the user to run the native **Retry Save/Link** action in Unreal Editor (or save/link cleanly) before continuing.
-
-### Control frame still (for Frame restyling)
-
-1. Call `UploadAsset` separately with `sourceType: "ExternalFile"` and `source: "<controlImagePath>"` (absolute local `.png` or `.jpg` path).
-2. Poll with `PollStudioTwinMcpJob` and keep this uploaded image `assetId` separate from the sequence asset UUID.
+1. **Upload the image sequence.** In `UploadAsset`, choose the source type for an Unreal asset and pass the exact Capture object path, not a file path. Poll with `PollStudioTwinMcpJob`. Verify that the returned sequence asset ID is saved and linked to this Capture; use `GetVideoCaptureDetails` to check the link if needed. Do not continue on a remote upload alone.
+2. **Recover a failed save or link without sending the media again.** If the remote upload returned an asset ID but the local link was not saved, retry with the same Capture object path. If the Capture has unsaved changes, ask the user to use **Retry Save/Link** in Unreal Editor rather than saving those changes without permission.
+3. **Upload the control still.** In a separate `UploadAsset` call, choose the source type for an external image file and pass the absolute PNG path from capture. Poll that job and keep the returned image asset ID separate from the image-sequence asset ID.
 
 ## 4. Create and generate a Frame Concept
 
-On native Unreal MCP, Frame Concepts require explicit draft creation, attachment, revisioned binding, and specialized generation — do **not** use `CreateAndGenerateConcept` for `Frame` or `VideoElements` even if the schema enum lists them. (This differs from Remote MCP, where atomic `create_and_generate` supports `frame`.)
+In Unreal Engine MCP, use the dedicated Frame workflow. Do not use `CreateAndGenerateConcept` for a Frame, even if discovery lists it as a Concept type.
 
-1. **Create a Frame draft.** Call `CreateConcept` with `name` and `conceptType: "Frame"`. Record the returned `conceptId`.
-2. **Attach the control still.** Call `AttachAsset` with `conceptId` and `assetId` (`<uploadedControlImageAssetId>`). Attaching alone does not bind or activate the image. (To reuse an image from another Concept instead, call `ReferenceConceptAsset` and use the returned independent destination `assetId`.)
-3. **Bind the layout input (`SetFramePrevis`).** Read the Concept with `GetConcept` (`{"conceptId": "<id>"}`) to confirm `metadata.frame.revision` (initially `0`), then call `SetFramePrevis` with `conceptId`, `assetId`, and `expectedRevision`. If an update response is unconfirmed, read `GetConcept` before retrying.
-4. **Read back the updated revision.** Call `GetConcept` again and note the current `metadata.frame.revision` for generation.
-5. **Choose a supported output canvas.** Pass explicit positive `width` and `height` to `GenerateFrameConcept` (no implicit resize, crop, or conversion). Match the video aspect ratio closely:
-   - For `Model25` captures, use the capture dimensions when supported by Frame canvas rules.
-   - For `Depth23` captures, `896×512` is below the Frame minimum area, so choose a supported same-aspect canvas such as `1792×1024`. (Preparing an optional upscaled seed copy for LTX 2.3 remains a separate native UI action; MCP never creates it.)
-6. **Generate after spend approval.** Live UE MCP schemas do not publish credit estimates — disclose that cost is unknown before asking for spend approval (`confirmPaid: true`). Call `GenerateFrameConcept` with `conceptId`, current `inputRevision`, nonempty `prompt`, `width`, `height`, `layout` (`Clay`, `Previs`, or `Photo`), `quality` (`Low`, `Medium`, or `High`), `model` (`Sunburst` or `Flare`), and `confirmPaid: true`.
-7. **Poll and read back the generated Frame asset UUID.** Poll Concept operations with `GetConceptStatus` (not `PollStudioTwinMcpJob`) until terminal (`done`, `failed`, or `cancelled`). Then call `GetConcept` and read the **generated Frame image's asset UUID** (the active output asset). Use that generated asset UUID for video generation — **not** the uploaded control PNG UUID and **not** the Concept UUID.
+1. **Create a draft and attach the control still.** Use `CreateConcept` to create a Frame draft and `AttachAsset` to attach the separately uploaded still. Attachment alone does not set the Frame input.
+2. **Bind the layout input.** Read the current Frame revision with `GetConcept` and use `SetFramePrevis` to bind the attachment to that revision. Read back the binding and updated revision before generating. If a response is unclear, check the Concept before retrying.
+3. **Generate the Frame.** Use `GenerateFrameConcept` with the verified input revision, a prompt, and an explicit canvas size. Use the capture dimensions if supported for Frame generation; otherwise choose a supported size with the same aspect ratio (for example, `1792×1024` for an `896×512` still). Get explicit spend approval before submitting. If no estimate is available, say the cost is unknown before asking. Retain the submitted operation's job ID.
+4. **Verify the Frame from this run.** Poll with `GetConceptStatus`, not the shared job poller, and check that it reports success for the submitted job. Use `GetConcept` to match the active generated image's operation to that job. Pass the matched image's asset ID to video generation, not the uploaded still's ID or the Concept ID. Stop if the run failed, was cancelled, or its output cannot be verified.
 
-**Video Elements boundary.** Video Elements (`CreateConcept` with `conceptType: "VideoElements"`, `SetVideoElementsMaster`, `SetVideoElementsDescriptions`, `GenerateVideoElementsConcept`) is a separate Concept workflow that produces a still reference sheet. It is **not** an input to native `GenerateVideo` at this baseline.
+Video Elements produces a separate still reference sheet. It is not an input to native video generation.
 
 ## 5. Generate video, import, and place in Sequencer
 
 ### Generate video (paid)
 
-1. Confirm explicit credit-spend approval (`confirmPaid: true`) before submitting. Live UE MCP tool definitions do not include a credit estimate — state that cost is unknown unless separately verified.
-2. Call `GenerateVideo` with:
-   - `capturePath`: exact StudioTwin Capture object path (rate, dimensions, frame count, and control index come from its original snapshot);
-   - `sequenceAssetId`: bare UUID matching the verified, saved link on this capture;
-   - `frameAssetId`: bare asset UUID of the restyled Frame image;
-   - `prompt`: video generation prompt;
-   - `profile`: `Model25` or `Depth23`, matching the capture's recorded profile;
-   - `confirmPaid: true` (schema default is `false`);
-   - `confirmReplaceUnimportedResult: false` by default — set `true` only with explicit permission to replace an existing unimported result.
-3. Poll the returned job ID with `PollStudioTwinMcpJob` until terminal.
-4. On success, preserve **`videoResultId`** (the same ID as the generation job ID) separately from `remoteJobId`. `GenerateVideo` does not import or place the video.
+1. Get explicit approval for video generation, even if the Frame run was approved. If no estimate is available, say the cost is unknown before asking. Ask separately before replacing an unimported result.
+2. Submit `GenerateVideo` with the exact Capture object path, its verified linked image-sequence asset ID, the verified Frame output asset ID, a prompt, and the matching capture profile. Use the live approval fields.
+3. Poll the returned generation job ID with `PollStudioTwinMcpJob`. On success, keep the returned `videoResultId` for import and placement; do not substitute a polling or cloud job ID. Generation does not import or place the result.
 
 ### Import the retained result (non-paid)
 
-1. Call `ImportVideoResult` with the exact `capturePath` and `videoResultId` from `GenerateVideo` (not the import's polling job ID and not `remoteJobId`).
-2. Poll the separate job ID returned by `ImportVideoResult` with `PollStudioTwinMcpJob` until terminal. Verify `downloadedFile`, `mediaSourcePath`, `mediaPlayerPath`, and `mediaTexturePath`.
-3. **Retry import without regenerating.** If download or import fails, retry `ImportVideoResult` with the same `capturePath` and `videoResultId`. Do **not** call `GenerateVideo` again; retrying import does not resubmit paid generation or duplicate imported assets.
-4. **Editor-process lifetime.** `videoResultId` is retained only in memory for the current Editor process. Restarting Unreal Editor or replacing the retained output invalidates `videoResultId`, so import before restarting.
+1. Call `ImportVideoResult` with the same Capture object path and `videoResultId`. Poll the separate import job and verify the MP4 and expected Unreal media assets.
+2. If download or import fails, retry import with the same Capture path and result ID. Do not rerun paid generation.
+3. Complete import and any requested placement before restarting Unreal Editor or replacing the retained result. The result ID will no longer work after either action.
 
 ### Place in the originating Sequencer shot (explicit mutation)
 
-1. Confirm the result is imported, the **original map is already open** (the tool does not switch maps), and the user explicitly approved Sequencer placement (`confirmPlacement: true`).
-2. Call `PlaceImportedVideo` with `capturePath`, `videoResultId`, and `confirmPlacement: true` (schema default is `false`).
-3. Verify `placedTrackPath` and `placedSectionPath` in the originating Level Sequence.
-4. **Unsaved sequence and Undo.** Placement is Undoable and will not duplicate an already-attached track/section, and it **does not save the Level Sequence**. Report the unsaved state clearly so the user (or an explicitly authorized save step) can save it. Legacy captures without an original map/sequence/timing snapshot remain manual-placement only.
+1. Confirm the named result is imported, the original map is already open, and the user explicitly approved placement. The tool does not switch maps. Older captures without the original shot context require manual placement.
+2. Call `PlaceImportedVideo` with the same Capture object path and `videoResultId`, then verify the track and section in the original Level Sequence. Placement does not save the sequence; report it as unsaved unless a separate save was authorized and verified.
 
-## 6. Report
-
-Include the items `SKILL.md` requires, plus:
-
-- `sequencePath`, capture `profile`/`resolution`/`fps`, and `captureAssetPath`;
-- linked `sequenceAssetId` and capture save/link verification status;
-- Frame Concept ID, uploaded control PNG asset ID, and generated `frameAssetId`;
-- `GenerateVideo` job ID / `videoResultId`, `remoteJobId`, and `ImportVideoResult` job ID;
-- imported media paths (`mediaSourcePath`, `mediaPlayerPath`, `mediaTexturePath`, `downloadedFile`);
-- `placedTrackPath` and `placedSectionPath` (if placed), plus explicit disclosure that the Level Sequence remains unsaved unless separately saved;
-- any warnings, partial results, or skipped stages.
+Report which stages completed, where to find the deliverable, any Sequencer changes, and what remains unsaved or unverified. Include identifiers needed to locate or recover the result, not a dump of every intermediate ID.

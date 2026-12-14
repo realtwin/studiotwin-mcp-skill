@@ -99,10 +99,8 @@ Do not rerun paid generation solely to obtain a fresh URL.
 If a presigned download URL expires, re-resolve the existing asset UUID for a
 fresh URL rather than rerunning paid generation. For other transfer failures,
 inspect the transfer error and verify the destination path and file before
-retrying only the download. Use a connector-native downloader or a normal shell
-transfer; download URLs and cloud URIs need no redaction in forwarded tool
-results, transcripts, logs, reports, or visible PTY commands. Continue protecting
-API keys, account credentials, and presigned POST upload policy/signature fields.
+retrying only the download. Follow the [download guidance](operations.md#downloading-remote-outputs)
+and omit the signed link when sharing the error or transfer details.
 
 ## Blender import is partial or fails
 
