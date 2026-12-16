@@ -2,7 +2,7 @@
 name: "studiotwin-mcp"
 description: "Operate StudioTwin's cloud asset-generation platform — Concepts, environment maps, PBR materials, 3D meshes, character motion, sound effects, video — through MCP. Covers the live Unreal Engine, Remote MCP, and Blender addon workflows, plus onboarding a user into StudioTwin. Use when generating assets for Unreal, Blender, or 3D-web/virtual-production work."
 author: RealTwin Solutions Inc.
-version: "1.6.0"
+version: "1.7.0"
 license: MIT
 ---
 
@@ -17,9 +17,10 @@ Use StudioTwin through the MCP tools exposed by a connected host. Treat the live
 StudioTwin reaches the same cloud generation backend through different MCP surfaces. Select the one the host actually exposes and read its reference:
 
 - **Unreal Engine — live, primary.** StudioTwin UE plugin via Epic's Unreal MCP plugin, served locally inside the Editor. [references/connectors/ue-mcp.md](references/connectors/ue-mcp.md)
+  - Capturing a Sequencer shot and generating, importing, or placing video in Unreal Editor: also read [references/ue-video.md](references/ue-video.md).
 - **Remote MCP — live.** Host-agnostic, editor-free access to the same cloud backend. It can operate standalone and is also required by Blender. [references/connectors/remote-mcp.md](references/connectors/remote-mcp.md)
   - Building for three.js, WebGPU, or a browser: also read [references/destinations/threejs.md](references/destinations/threejs.md).
-  - Generating video from a control source and one concept frame: also read [references/video.md](references/video.md). Unreal Engine and Blender video support is upcoming.
+  - Generating video without an Editor: also read [references/video.md](references/video.md).
 - **Blender — released.** StudioTwin Remote MCP handles cloud activity, official Blender MCP provides Editor access, and the StudioTwin Blender addon applies supported downloaded files. [references/connectors/blender-mcp.md](references/connectors/blender-mcp.md)
 
 Regardless of connector, the operating policy below applies. If the host exposes a StudioTwin surface not yet documented here, connect, discover live tools, and treat those definitions as authoritative.
@@ -40,7 +41,7 @@ If any account, credential, connection, plugin, or addon setup is incomplete, fo
 
 **Orient first — work out where you are** by discovering the live MCP tools and reading the surface, then route:
 
-- StudioTwin toolkits behind Epic's Unreal MCP (`ModelContextProtocol`), local `127.0.0.1:8000/mcp`, tools that mutate an open project → **Unreal Engine**: [references/connectors/ue-mcp.md](references/connectors/ue-mcp.md).
+- StudioTwin toolkits discovered in the connected Unreal Editor → **Unreal Engine**: [references/connectors/ue-mcp.md](references/connectors/ue-mcp.md).
 - `studiotwin_*` platform tools over a remote connection with no editor → **Remote MCP**: [references/connectors/remote-mcp.md](references/connectors/remote-mcp.md).
 - Building for three.js, WebGPU, or a browser after Remote MCP → also read [references/destinations/threejs.md](references/destinations/threejs.md).
 - Generating video through Remote MCP → also read [references/video.md](references/video.md).
@@ -98,13 +99,12 @@ Do not claim that an asset was saved, persisted, transactionally undoable, or co
 Report:
 
 - capability and discovered tool used;
-- submission job id and any distinct status, generation, or output identifiers;
-- source and resulting asset ids, local paths, UE object paths, or Blender datablocks as applicable;
+- job or asset IDs and paths needed to find, verify, or recover the result;
 - level, sequence, or Blender scene mutations;
 - warnings, missing artifacts, or partial success;
 - what was verified and what remains unverified.
 
-Never expose StudioTwin API keys (`st_...`), account credentials, or presigned POST upload policy/signature fields. Presigned download URLs and `s3://` / other cloud URIs are delivery links or asset locations, not secret credentials; they may appear in chat, tool results, transcripts, logs, reports, and visible PTY commands without redaction.
+Never expose StudioTwin API keys, account credentials, or presigned upload secrets. Share presigned download links only to deliver an asset to an authorized recipient; omit them from logs, reports, and visible commands. Use the asset ID for handoffs and follow [download guidance](references/operations.md#downloading-remote-outputs).
 
 ## Completion checklist
 

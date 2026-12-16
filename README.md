@@ -28,7 +28,8 @@ references/
     blender-mcp.md                    # Blender orchestration and import behavior
   destinations/
     threejs.md                        # three.js and WebGPU browser delivery
-  video.md                           # video generation with one concept frame
+  video.md                           # Remote MCP video generation with one concept frame
+  ue-video.md                        # native Unreal Engine Video Toolkit workflow
   capabilities.md                    # map intent to capability family
   operations.md                      # async jobs, imports, Editor mutations
   content-guidance.md                # prompting and source preparation
@@ -45,7 +46,7 @@ Incomplete setups always start at [references/setup.md](references/setup.md), wh
 
 ## Status
 
-The Unreal Engine, Remote MCP, and Blender setup routes are released and available. StudioTwin Blender motion import remains in progress. Video generation runs through Remote MCP where the connected environment exposes it. Unreal Engine and Blender video support is upcoming.
+The Unreal Engine, Remote MCP, and Blender setup routes are released and available. StudioTwin Blender motion import remains in progress. Video generation runs through Remote MCP where the connected environment exposes it, and natively in Unreal Engine 5.8+ when the installed StudioTwin plugin build exposes Video Toolkit. Blender video support is upcoming.
 
 ## License
 

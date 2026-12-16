@@ -4,7 +4,7 @@
 
 ## Boundaries
 
-- Browser runtime code never calls StudioTwin MCP or embeds API keys or account credentials. Shipped app code loads downloaded project files, not hardcoded presigned download URLs or cloud URIs. Presigned URLs expire, so they are unsuitable as durable runtime asset locations, not secret credentials in chat or logs.
+- Browser runtime code never calls StudioTwin MCP or embeds API keys or account credentials. Shipped app code loads downloaded project files, not presigned download URLs or cloud URIs. Follow the [download guidance](../operations.md#downloading-remote-outputs) before adding the files to the project.
 - Every output becomes a project file before the app uses it. Keep generation, download, optimisation and scene integration as separate stages.
 - Keep the StudioTwin asset id and job id alongside each file you ship, so the asset can be re-resolved later.
 - When an expired URL or a changed host requires the same asset again, re-resolve the existing asset. Do not regenerate it.
