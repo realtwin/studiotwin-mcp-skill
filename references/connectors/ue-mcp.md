@@ -14,19 +14,32 @@ toolkits to an MCP client (Claude Code, Cursor, VS Code, Gemini, Codex, …) ove
 
 Consequences that shape every session:
 
+- **Discovery uses Epic's three meta-tools.** Unreal MCP advertises
+  `list_toolsets`, `describe_toolset(toolset_name)`, and
+  `call_tool(toolset_name, tool_name, arguments)` rather than flat top-level
+  StudioTwin tools. Pass the bare method name as `tool_name` (without the
+  toolset prefix shown in `describe_toolset`), use the live **lower-camelCase**
+  JSON argument keys (enum values keep their exact live casing), and parse each
+  tool's serialized string `returnValue`. Some reflected fields (such as
+  `customName` or `sourceAssetId`) appear in `required` even when `""` is valid
+  for automatic/empty behavior — follow the live schema.
 - **Live tool definitions are the authority.** The docs below describe the
-  human-facing plugin UI; the MCP tool names, schemas, defaults, costs, and
-  async behavior come from runtime discovery, not from this file. Never guess a
-  tool name or schema, and never copy a credit figure into a paid call — read the
-  live definition. (See the operating policy in `SKILL.md`.)
+  human-facing plugin UI; the MCP tool names, schemas, defaults, and async
+  behavior come from runtime discovery, not from this file. Never guess a tool
+  name or schema, and never copy a historical credit figure into a paid call.
+  Live UE MCP schemas do not currently publish credit estimates — disclose that
+  cost is unknown unless separately verified before requesting spend approval.
+  (See the operating policy in `SKILL.md`.)
 - **It is local and unauthenticated at the transport.** Do not expose the server
   for remote access. Cloud auth to StudioTwin is via the plugin's `st_` API key,
   configured in Project Settings — never in chat or MCP arguments.
 - **Generation is cloud-backed and metered in credits.** Tools submit to the
   StudioTwin cloud service; most are asynchronous (submit once → poll the job id).
 - **Many tools also mutate the open Unreal project** (import assets, place world
-  content, load animation, create sequences). Treat those as state-changing and
-  confirm scope. Downloaded intermediates land in `<ProjectRoot>/.studiotwin/`.
+  content, load animation, create sequences). Most non-video generation tools
+  bundle paid generation and Editor import in a single call without a
+  `confirmPaid` flag, so confirm both spend and project mutation scope before
+  calling them. Downloaded intermediates land in `<ProjectRoot>/.studiotwin/`.
 
 ## Capability groups (toolkits)
 
@@ -37,9 +50,9 @@ StudioTwin toolkit visible under **Tools → STUDIOTWIN** in the Editor:
 | ----------- | ---------------------------------------------------------- | ---- |
 | Motion      | human animation from text/trajectory; edit, stitch, retarget, load | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/motion-toolkit/ |
 | Environment | HDR environment maps from text/image; upscale, outpaint; env-map → world | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/environment-toolkit/ |
-| Mesh        | 3D mesh from an image reference                            | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/mesh-toolkit/ |
+| Mesh        | 3D mesh from an image reference; auto-rigging, retopology, and local rigged GLB import | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/mesh-toolkit/ |
 | Material    | PBR material from texture/image/text references           | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/material-toolkit/ |
-| Audio       | sound effects from a text brief                            | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/audio-toolkit/ |
+| Audio       | sound effects and music from a text brief                 | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/audio-toolkit/ |
 | Video       | capture a Sequencer shot, generate video from a restyled Frame, import, and place in Sequencer | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/video-toolkit/ |
 
 Builds with MCP support may also expose **ConceptLab** tools (including Frame and Video Elements Concepts) and shared upload/polling tools (`UploadAsset`, `PollStudioTwinMcpJob`). Discover the live toolsets before acting — do not assume every `3.0.0+` build exposes every toolkit.

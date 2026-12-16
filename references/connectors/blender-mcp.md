@@ -12,7 +12,7 @@ StudioTwin reaches Blender through four cooperating parts:
 | --- | --- |
 | StudioTwin Remote MCP | Owns all StudioTwin cloud generation, uploads, cost estimates, jobs, asset resolution, and downloads. |
 | Agent | Orchestrates the live tools and securely transfers files between the hosted service and the local machine. |
-| Official Blender MCP | Runs Python in the open Blender process through `execute_blender_code`. |
+| Official Blender MCP | Provides read-only scene inspection (`get_scene_info`, `get_object_info` where exposed) and runs Python in the open Blender process through `execute_blender_code`. |
 | StudioTwin Blender addon | Applies supported local files to the Blender scene through deterministic importer functions. |
 
 The StudioTwin Blender addon is **not** an MCP server. It performs no network
@@ -47,11 +47,11 @@ current addon importer can consume after the output is downloaded.
 | --- | --- | --- | --- |
 | Motion | Human animation from text or trajectory; edit, stitch, and retarget | Import in progress; preserve and report generated outputs | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/motion-toolkit/ |
 | Environment | HDR environment maps from text or image; upscale, outpaint, and derive worlds | Apply supported `.hdr` or `.png` environment outputs; select other outputs by their actual format | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/environment-toolkit/ |
-| Mesh | 3D mesh from an image reference | Import supported `.glb` outputs | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/mesh-toolkit/ |
+| Mesh | 3D mesh from an image reference; cloud auto-rigging and retopology | Import supported `.glb` outputs (`blender-auto-rig` is a cloud rigging function, not a Blender addon importer) | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/mesh-toolkit/ |
 | Material | PBR material from texture, image, or text references | Build a new unassigned material from supported PBR texture maps | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/material-toolkit/ |
 | Audio | Sound effects from a text brief | Add supported audio outputs to the Blender sequencer | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/audio-toolkit/ |
 
-Blender video support is upcoming.
+Blender video support is upcoming: the StudioTwin Blender addon has no video importer (`import_audio` is not a workaround for video). To stylize a Blender shot today, treat native Blender camera rendering, Remote MCP video generation ([../video.md](../video.md)), and manual/native Video Sequence Editor placement as separate stages.
 
 Generation, downloading, Blender import, material assignment, scene placement,
 and rendering are separate stages. A request for one does not authorize the
@@ -78,15 +78,17 @@ progress**. Do not attempt or improvise it until the live addon exposes it.
 Before the first Blender change:
 
 1. Confirm the official Blender MCP reaches the intended open, interactive
-   Blender process. Do not use `execute_blender_code_for_cli` for an open-scene
-   import.
+   Blender process (prefer read-only `get_scene_info` / `get_object_info` when
+   exposed before running Python).
 2. Inspect the current scene and relevant target objects or collections. Never
    assume the default empty scene.
 3. Confirm `bpy.app.background` is false.
 4. Discover the enabled StudioTwin addon module. Addon modules installed through
    Blender Extensions are commonly namespaced; do not assume that bare
    `import studiotwin` resolves the installed addon.
-5. Confirm Blender and the agent can read the same absolute local paths.
+5. Confirm Blender and the agent share access to the target local file paths
+   (verify both OS path format and host filesystem visibility — an absolute path
+   on one host or container is not automatically readable by Blender on another).
 
 Do not perform these Blender checks for a generation-only request.
 
@@ -111,13 +113,19 @@ https://www.blender.org/lab/mcp-server/.
    and use the asset reference form required by the target generation schema.
    Keep the upload-session UUID separate from the completed asset UUID. When the
    live schema requires an owned-asset reference, use its canonical
-   `vpc::assets/<asset-uuid>` form; never substitute a raw S3 URI, presigned URL,
-   session UUID, or asset object.
+   `vpc::assets/<asset-uuid>` form; do not substitute a presigned URL, session
+   UUID, or asset object (use an `s3://` URI only when a live schema explicitly
+   accepts it).
 3. **Estimate and authorize.** Use the live cost information or estimation
    capability before a credit-consuming call. When an estimator accepts a
-   `functionName`, pass the exact platform operation identifier returned by the
-   live generation definition. Do not convert it to snake case or substitute an
-   MCP wrapper name. Generation authorization does not authorize Blender changes.
+   `functionName`, pass the hyphenated platform operation identifier (for
+   example `ltx25-video`, `music-remix`, `tripo-retopology`), not a snake-case
+   or prefixed MCP wrapper name — even when a tool's description omits the
+   hyphenated string. Estimates run without real asset inputs are provisional
+   and do not validate inputs; re-estimate with the real payload when possible,
+   and never substitute provider-credit figures from schema prose for the
+   StudioTwin wallet estimate. Generation authorization does not authorize
+   Blender changes.
 4. **Generate once.** Submit once and preserve every returned identifier. Label
    the submission `jobId` separately from any status, generation, or output
    `uuid`. Poll the existing job until the live response reports a terminal
@@ -156,7 +164,11 @@ import after correcting the specific failure.
 | `import_audio(filepath, frame_start=None, channel=None, name=None)` | `.aif`, `.aiff`, `.flac`, `.mp3`, `.ogg`, `.wav` | Adds a sound strip to the current scene's sequencer. |
 
 Material map keys are exactly `albedo`, `heightmap`, `normals`, `roughness`,
-and `metalness`. Omit unavailable maps. Do not silently substitute other names.
+and `metalness`. Remote material generation uses different output role names —
+map `basecolor` → `albedo`, `normal` → `normals`, and `height` → `heightmap`
+(`roughness` and `metalness` stay unchanged), and request a Blender-supported
+format such as `png` (avoid `webp`, which `import_material` rejects). Omit
+unavailable maps and do not silently substitute other names.
 
 Import the enabled addon module before the operation:
 

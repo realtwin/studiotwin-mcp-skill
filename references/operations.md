@@ -2,7 +2,7 @@
 
 ## Asynchronous generation
 
-Most StudioTwin generation workflows are asynchronous.
+Most StudioTwin generation workflows are asynchronous. Distinguish read-only discovery/estimation (`list`, `get`, `estimate_cost`, `get_credit_balance`, `list_toolsets`, `describe_toolset`) from state-changing or job-creating calls (`studiotwin_connect`, opening or completing an upload session, cancelling a job, or 0-credit checks such as `tripo-rig-check`): do not invoke non-read-only calls during a dry run.
 
 1. Inspect the live submission definition.
 2. Confirm inputs and authorization.
@@ -10,7 +10,7 @@ Most StudioTwin generation workflows are asynchronous.
 4. Capture every returned identifier verbatim. If the response contains a
    submission `jobId` and a separate status, generation, or output `uuid`, label
    and preserve them separately.
-5. Poll the existing job at the interval recommended by the live response or definition.
+5. Poll the existing job using the matching polling surface — direct generation jobs use the job poller (`studiotwin_get_job_status` / `PollStudioTwinMcpJob`), while Concept operations use the Concept status poller (`studiotwin_conceptlab_get_status` / `GetConceptStatus`) — at the interval recommended by the live response or definition.
 6. While running, wait rather than resubmit.
 7. On success, inspect warnings, notes, and imported-artifact metadata.
 8. On failure, preserve the error and job identifier for diagnosis.
