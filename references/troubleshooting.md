@@ -79,12 +79,13 @@ If Blender MCP connects but the StudioTwin module cannot be found:
    `import studiotwin` refers to the installed addon.
 4. Save Blender preferences and, after restarting Blender, verify the
    addon remains enabled; an installed directory alone is not proof.
-5. Confirm `apply_environment_map`, `import_model`, `import_material`, and
-   `import_audio` are callable.
+5. Check the functions for the requested workflow. For asset import, confirm
+   `apply_environment_map`, `import_model`, `import_material`, and `import_audio`
+   are callable. For capture only, skip the importer checks and verify the
+   [Video Toolkit entry points](blender-video.md#verify-the-local-capability).
 
-If a function is absent, report the installed addon as incompatible with
-this guide and request the matching build. Do not replace the importer with
-ad-hoc Blender Python.
+If a required function is missing, name it and request a build that supports
+the affected workflow. Do not replace missing functions with ad-hoc Blender Python.
 
 ## Blender cannot read a downloaded output
 

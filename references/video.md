@@ -37,7 +37,7 @@ Two functions are currently expected. Confirm each name and envelope in the live
 | A short clip with a depth pass of the same shot | `ltx23-video-depth` (LTX-2.3 depth) | Colour frames plus a supplementary depth pass in one image-sequence asset, with the default control type `depth`. | Exactly 896×512. 9 to 121 frames. |
 
 - **Default to LTX-2.5.** Use control type `raw` with a colour, clay, or previs source. The current LTX-2.5 tool is a layout-to-render model. It does not support depth, canny, or pose control, even though its `controlType` field also lists those values. Do not select them. A depth pass in an image-sequence asset is not used by this tool.
-- **Use LTX-2.3 depth only with a depth pass.** Choose it only when the shot fits its fixed size and frame range and an existing validated image-sequence asset carries both the colour frames and a depth pass. Without a depth pass, use LTX-2.5. This guide does not cover its canny or pose control types, so do not select them on your own.
+- **Use LTX-2.3 depth only with a depth pass.** You can plan for this model before capture if the shot fits its fixed size and frame range and you intend to capture depth. Before submitting, verify that one validated image-sequence asset contains both the colour frames and the matching depth pass. Without depth, use LTX-2.5. This guide does not cover canny or pose control, so do not select them on your own.
 - **Respect the envelope.** Requests outside a tool's envelope are rejected before dispatch. Do not submit them to probe the limit. If a shot needs more frames or another size than LTX-2.3 depth allows, offer LTX-2.5 and say that it will not use the depth pass.
 - Do not split one shot into several paid generations without the user's agreement.
 
@@ -64,7 +64,7 @@ Decide the output size, fps, and frame count first, because the source must cove
 
 **Control video.** A control video is uploaded through the same Remote MCP upload lifecycle as any other file. No separate video upload tool exists. Upload the colour or layout render as an MP4, complete the upload without `entries`, and confirm that the completed asset's type is `video`. StudioTwin currently classifies only `.mp4` files as `video`. Pass it in `controlVideo` as `vpc::assets/<uuid>`. A control video carries no depth pass. The live definitions do not list accepted codecs. If a file is rejected, report the error rather than converting it repeatedly.
 
-**Image sequence.** When the connected definitions accept a StudioTwin `image_sequence`, reuse a validated asset or package a completed [Blender Video Toolkit capture](blender-video.md). Upload the TAR and supply its ordered `entries` at completion; keep the index JSON local. Verify the completed asset type is `image_sequence` and pass its asset reference as `controlSequence`. If you do not have a supported package or asset, use a control video rather than guessing an archive format.
+**Image sequence.** When the connected definitions accept a StudioTwin `image_sequence`, reuse a validated asset or package a completed [Blender Video Toolkit capture](blender-video.md). For a new capture, upload the TAR and supply its ordered `entries` at completion; keep the index JSON local. Verify the completed asset type is `image_sequence` and pass its asset reference as `controlSequence`. If you lack a supported package or asset, offer a control video with LTX-2.5 instead. A control video cannot replace a depth sequence.
 
 ## 4. Prepare the concept frame
 
