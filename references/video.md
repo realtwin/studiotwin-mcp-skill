@@ -4,7 +4,7 @@
 
 The live MCP definitions are the authority for function names, fields, defaults, accepted values, limits, costs, and output shape. Names and limits below help you choose a path. They are not a schema. If a live definition differs from this page, follow the live definition and see [troubleshooting](troubleshooting.md#a-tool-differs-from-this-guide). The one exception is a value that a definition lists but this page marks as unsupported by the current tool, such as depth, canny, or pose control on LTX-2.5. Do not use it.
 
-For capturing a Sequencer shot, generating video, importing, and placing media inside Unreal Engine, use the native [Unreal Engine Video Toolkit workflow](ue-video.md) instead — Remote MCP cannot capture from or place media in an open Sequencer. StudioTwin video support for Blender is upcoming; this page does not cover Blender import.
+For capturing a Sequencer shot, generating video, importing, and placing media inside Unreal Engine, use the native [Unreal Engine Video Toolkit workflow](ue-video.md) instead — Remote MCP cannot capture from or place media in an open Sequencer. For a Blender shot, use the [Blender Video Toolkit workflow](blender-video.md) to capture and package the control source before this cloud workflow.
 
 ## What a video generation needs
 
@@ -15,7 +15,7 @@ For capturing a Sequencer shot, generating video, importing, and placing media i
 - **Explicit frame count.** The `numFrames` input. It is required, it sets the cost, and it has no default.
 - **Prompt.** The look, material, and motion instruction.
 
-The current video definitions take one concept frame per generation. They expose no second frame, end frame, reference sheet, or image list, and no ingredients, multi-view input, 4K output, upscaling, or HDR video. Do not pass or offer these while the definitions do not expose them. Tool support can change, so read the live definitions each time for any input that is newly required, recommended, or supported, and use only what they expose.
+Each video generation takes one concept frame, not an end frame or an image list. If the live `ltx25-video` definition exposes `ingredientsSheet`, a separate [Video Elements sheet](#optional-video-elements-sheet) can be used as a visual reference. Do not pass it on connections that lack the field or to LTX-2.3 depth. These workflows do not support 4K output, upscaling, or HDR video.
 
 ## 1. Discover and inspect
 
@@ -37,7 +37,7 @@ Two functions are currently expected. Confirm each name and envelope in the live
 | A short clip with a depth pass of the same shot | `ltx23-video-depth` (LTX-2.3 depth) | Colour frames plus a supplementary depth pass in one image-sequence asset, with the default control type `depth`. | Exactly 896×512. 9 to 121 frames. |
 
 - **Default to LTX-2.5.** Use control type `raw` with a colour, clay, or previs source. The current LTX-2.5 tool is a layout-to-render model. It does not support depth, canny, or pose control, even though its `controlType` field also lists those values. Do not select them. A depth pass in an image-sequence asset is not used by this tool.
-- **Use LTX-2.3 depth only with a depth pass.** Choose it only when the shot fits its fixed size and frame range and an existing validated image-sequence asset carries both the colour frames and a depth pass. Without a depth pass, use LTX-2.5. This guide does not cover its canny or pose control types, so do not select them on your own.
+- **Use LTX-2.3 depth only with a depth pass.** You can plan for this model before capture if the shot fits its fixed size and frame range and you intend to capture depth. Before submitting, verify that one validated image-sequence asset contains both the colour frames and the matching depth pass. Without depth, use LTX-2.5. This guide does not cover canny or pose control, so do not select them on your own.
 - **Respect the envelope.** Requests outside a tool's envelope are rejected before dispatch. Do not submit them to probe the limit. If a shot needs more frames or another size than LTX-2.3 depth allows, offer LTX-2.5 and say that it will not use the depth pass.
 - Do not split one shot into several paid generations without the user's agreement.
 
@@ -64,7 +64,7 @@ Decide the output size, fps, and frame count first, because the source must cove
 
 **Control video.** A control video is uploaded through the same Remote MCP upload lifecycle as any other file. No separate video upload tool exists. Upload the colour or layout render as an MP4, complete the upload without `entries`, and confirm that the completed asset's type is `video`. StudioTwin currently classifies only `.mp4` files as `video`. Pass it in `controlVideo` as `vpc::assets/<uuid>`. A control video carries no depth pass. The live definitions do not list accepted codecs. If a file is rejected, report the error rather than converting it repeatedly.
 
-**Image sequence.** The live definitions accept a StudioTwin `image_sequence` asset: a TAR archive that StudioTwin validates on upload completion, which requires the archive's ordered entries. It carries the colour frames and, optionally, a depth pass. The archive layout, frame naming, ordering, image format, depth-pass format, and metadata are not published in the live definitions or the public StudioTwin docs. Do not assemble one from guesswork. Use an existing validated `image_sequence` asset or a control video. Otherwise, tell the user that sequence packaging is not yet publicly specified.
+**Image sequence.** When the connected definitions accept a StudioTwin `image_sequence`, reuse a validated asset or package a completed [Blender Video Toolkit capture](blender-video.md). For a new capture, upload the TAR and supply its ordered `entries` at completion; keep the index JSON local. Verify the completed asset type is `image_sequence` and pass its asset reference as `controlSequence`. If you lack a supported package or asset, offer a control video with LTX-2.5 instead. A control video cannot replace a depth sequence.
 
 ## 4. Prepare the concept frame
 
@@ -79,6 +79,20 @@ The concept frame should match the colour or layout source at the frame index yo
 **Already-prepared image.** If the user supplies an approved image, you can upload it and use that asset as the concept frame instead of creating a Concept. It must match the source at the chosen index and meet the same aspect-ratio rule. Explain that it carries no Concept lifecycle, history, or ConceptLab review.
 
 **Concept versus image asset.** `conceptFrame` takes an image **asset**, not a Concept id. After the Frame Concept is approved, read the Concept and pass its **active output asset**. Do not pass its previs or style input, and do not pass the Concept id. Video inputs must be assets you own. If the approved frame belongs to another member's Concept, use the live ConceptLab reference operation to copy it into an asset you own. A standalone frame-restyle function may also be discovered. It returns only an image asset, with no Concept lifecycle. Use it only when the user wants a one-off image.
+
+### Optional Video Elements sheet
+
+When live `ltx25-video` exposes `ingredientsSheet`, use the verified active image asset from the Video Elements Concept (or the approved, uploaded sheet) as `vpc::assets/<uuid>`. Keep the separate `conceptFrame`. If `ingredientsStrength` is exposed, it defaults to `1`; `0` disables sheet conditioning.
+
+Put the panel descriptions and the video action in the same `prompt`, with exactly a blank line between the two sections. Describe what each part of the actual sheet shows, including which views show the same subject and which features must stay consistent. For example:
+
+```text
+Reference sheet: The top row shows the same boat from the rear and side. The bottom row shows the bow and canopy. Preserve the pointed bow and flat canopy across views.
+
+Generated video: The boat travels down a channel as the camera moves from behind it to alongside it.
+```
+
+Do not pass a separate sheet text field. The video tool does not automatically import the Concept's panel descriptions. If the matching sheet generation output includes `sheetPrompt`, use it as a starting point: check it against the actual image and keep a single `Reference sheet:` heading. Otherwise write the panel description from the approved sheet. State must-have details explicitly in the prompt; do not promise that details visible only in the sheet will carry over. Include the sheet and the combined prompt in the exact inputs used for both estimate and submission.
 
 ## 5. Upload or resolve the inputs
 

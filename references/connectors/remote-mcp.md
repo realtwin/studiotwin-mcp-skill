@@ -2,7 +2,7 @@
 
 **Status: live.** This page owns the runtime contract and operations only. For endpoint, authentication, client connection, and no-cost discovery, follow [Remote MCP onboarding](../onboarding/remote-mcp.md).
 
-Remote MCP is host-agnostic and editor-free. It can operate standalone and is also the StudioTwin cloud service required by the Blender connector.
+Remote MCP is host-agnostic and editor-free. It can operate standalone and owns StudioTwin cloud operations from Blender, not local shot capture or packaging.
 
 ## Runtime contract
 
