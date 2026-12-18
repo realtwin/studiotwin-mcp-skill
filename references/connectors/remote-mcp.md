@@ -2,7 +2,7 @@
 
 **Status: live.** This page owns the runtime contract and operations only. For endpoint, authentication, client connection, and no-cost discovery, follow [Remote MCP onboarding](../onboarding/remote-mcp.md).
 
-Remote MCP is host-agnostic and editor-free. It can operate standalone and is also the StudioTwin cloud service required by the Blender connector.
+Remote MCP is host-agnostic and editor-free. It can operate standalone and owns StudioTwin cloud operations from Blender, not local shot capture or packaging.
 
 ## Runtime contract
 
@@ -27,13 +27,13 @@ Do not hardcode tool names, schemas, costs, terminal-state spellings, or polling
 
 ## Workflow
 
-1. Discover the live tools and inspect the selected definitions.
-2. Estimate cost and confirm authorization before a credit-consuming operation.
+1. Discover the live tools and inspect the selected definitions. Treat `studiotwin_connect`, upload sessions, job cancellation, and 0-credit checks (such as `tripo-rig-check`) as state-changing or job-creating operations, not read-only discovery.
+2. Estimate cost and confirm authorization before a credit-consuming operation. Pass the hyphenated platform `functionName` (not a prefixed or snake-case MCP wrapper name) to `studiotwin_estimate_cost`. Estimates made without real asset references are provisional and do not validate inputs; never quote provider-credit numbers from schema prose instead of the StudioTwin estimate, and disclose cost as unknown when no estimator exists (such as ConceptLab Concept generation).
 3. For local inputs, create an upload session, transfer the file as directed, complete the upload, and preserve the completed asset identifier separately from the upload-session identifier.
 4. Submit generation once and preserve every returned identifier by role.
 5. Poll the original job until the live response reports a terminal state.
 6. Resolve and download the authorized outputs, or pass supported asset references to another connected host workflow.
-7. Redact API keys, account credentials, and upload secrets (including presigned POST policy/signature fields) from logs and reports. Presigned download URLs and cloud URIs do not require redaction.
+7. Keep credentials, upload secrets, and presigned links out of logs and reports. Follow the [download guidance](../operations.md#downloading-remote-outputs) for authorized delivery.
 8. Verify downloaded files or resolved assets rather than treating a terminal job state as the complete deliverable.
 
 For three.js, WebGPU, or browser projects, continue with the [three.js destination guidance](../destinations/threejs.md).

@@ -2,7 +2,7 @@
 
 ## Asynchronous generation
 
-Most StudioTwin generation workflows are asynchronous.
+Most StudioTwin generation workflows are asynchronous. Distinguish read-only discovery/estimation (`list`, `get`, `estimate_cost`, `get_credit_balance`, `list_toolsets`, `describe_toolset`) from state-changing or job-creating calls (`studiotwin_connect`, opening or completing an upload session, cancelling a job, or 0-credit checks such as `tripo-rig-check`): do not invoke non-read-only calls during a dry run.
 
 1. Inspect the live submission definition.
 2. Confirm inputs and authorization.
@@ -10,7 +10,7 @@ Most StudioTwin generation workflows are asynchronous.
 4. Capture every returned identifier verbatim. If the response contains a
    submission `jobId` and a separate status, generation, or output `uuid`, label
    and preserve them separately.
-5. Poll the existing job at the interval recommended by the live response or definition.
+5. Poll the existing job using the matching polling surface — direct generation jobs use the job poller (`studiotwin_get_job_status` / `PollStudioTwinMcpJob`), while Concept operations use the Concept status poller (`studiotwin_conceptlab_get_status` / `GetConceptStatus`) — at the interval recommended by the live response or definition.
 6. While running, wait rather than resubmit.
 7. On success, inspect warnings, notes, and imported-artifact metadata.
 8. On failure, preserve the error and job identifier for diagnosis.
@@ -32,12 +32,13 @@ Do not promise a runtime unless the live tool or service supplies one. A polling
 
 ## Downloading remote outputs
 
-Job-status responses may contain short-lived presigned download URLs for private
-bucket outputs. Use them normally to download or preview outputs, through a
-connector-native operation or a shell transfer. These delivery links and
-`s3://` / other cloud URIs are not secret credentials: they may appear in chat,
-forwarded tool results, transcripts, logs, reports, and visible PTY commands
-without redaction or hidden-input handling.
+Job responses may include short-lived presigned download links. Anyone holding
+one can use the access it grants while it is valid. Use it for the authorized
+download or preview, preferably through the connector. If you transfer it by
+shell, pass the link without exposing it in visible commands, history, or logs.
+Do not copy raw links into reports, transcripts, or forwarded tool results.
+Share a link directly only when delivering the asset to an authorized recipient.
+An unsigned cloud URI identifies a location; it is not itself a signed link.
 
 Download files to local disk before passing them to a local-only importer.
 If a download URL expires, re-resolve the existing asset UUID for a fresh URL;
@@ -61,11 +62,17 @@ An import can be partially successful. Do not hide missing components behind a g
 
 If generation succeeds but Unreal import fails, check `<ProjectRoot>/.studiotwin/` for the source file associated with the job. When the source is complete and matches the job, retry only the import stage instead of rerunning paid generation. Do not import unrelated or stale files.
 
+Some Unreal workflows (such as Video Toolkit) separate paid generation, media import, and Sequencer placement into distinct tools linked by an operation-scoped result identifier (for example `videoResultId`). Preserve that result identifier separately from polling job IDs and cloud job IDs:
+
+- Retry a failed import with the same capture path and result identifier rather than submitting a second paid generation.
+- Retry failed capture save/link recovery with the same capture asset path (or the Editor's native **Retry Save/Link** for dirty packages) rather than re-uploading.
+- Complete import and any requested placement before restarting Unreal Editor or replacing the retained result. The result ID will no longer work afterward.
+
 ## StudioTwin changes to the Unreal project
 
-Some StudioTwin workflows do more than generate remote content: they import assets, place generated world content, load animation, or create sequences in the open Unreal project.
+Some StudioTwin workflows do more than generate remote content: they import assets, place generated world content, load animation, create sequences, or add media tracks to an open Level Sequence.
 
-Before using one of these StudioTwin capabilities, identify the intended destination and confirm that the requested project or level change is in scope. Afterward, verify the created asset, actor, animation, or sequence.
+Before using one of these StudioTwin capabilities, identify the intended destination and confirm that the requested project, level, or sequence change is in scope. Afterward, verify the created asset, actor, animation, sequence, or placed track. Do not assume placement saves the modified sequence or level; disclose unsaved state unless saving was separately verified.
 
 This guidance applies to changes made by StudioTwin workflows. General Unreal editing through optional UE toolsets is outside this skill.
 
@@ -84,6 +91,5 @@ Keep a concise execution record containing:
 - mutations made;
 - warnings, partial results, and verification status.
 
-Exclude API keys, account credentials, and presigned POST upload policy/signature
-fields. Presigned download URLs and cloud URIs may be recorded without redaction;
-keep the asset UUID as the durable reference because download URLs expire.
+Exclude API keys, account credentials, presigned upload secrets, and presigned
+download links. Keep the asset UUID as the durable reference.

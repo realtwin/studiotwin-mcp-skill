@@ -35,7 +35,7 @@ Choose a source image with a clear subject and useful silhouette. State what geo
 
 ## Audio
 
-Describe the sound event, environment, intensity, duration, perspective, and looping behavior when relevant. Verify the resolved or downloaded output first. Audition an imported asset only in the active host and only when authorized.
+Describe the sound event or musical style, genre, mood, arrangement, intensity, duration, perspective, and looping behavior when relevant. For music remix, start from an instrumental music track and specify target style and any desired instruments (or leave instruments unset for prompt-only steering); verify both the `mixed` and isolated `accompaniment` outputs before choosing which to import. Verify the resolved or downloaded output first. Audition an imported asset only in the active host and only when authorized.
 
 ## Motion
 

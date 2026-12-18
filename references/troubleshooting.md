@@ -16,6 +16,8 @@ Do not guess missing server commands, ports, or package locations.
 
 If official Blender MCP tools are present but no StudioTwin Remote MCP tools appear,
 the local Blender bridge is connected but cloud generation is not configured.
+For [local shot capture and packaging](blender-video.md), no Remote MCP setup is needed.
+For cloud operations:
 
 1. Confirm the Remote MCP server entry is present in the active MCP client's configuration.
 2. Confirm the API key is active and supplied through the client's secret or
@@ -77,12 +79,13 @@ If Blender MCP connects but the StudioTwin module cannot be found:
    `import studiotwin` refers to the installed addon.
 4. Save Blender preferences and, after restarting Blender, verify the
    addon remains enabled; an installed directory alone is not proof.
-5. Confirm `apply_environment_map`, `import_model`, `import_material`, and
-   `import_audio` are callable.
+5. Check the functions for the requested workflow. For asset import, confirm
+   `apply_environment_map`, `import_model`, `import_material`, and `import_audio`
+   are callable. For capture only, skip the importer checks and verify the
+   [Video Toolkit entry points](blender-video.md#verify-the-local-capability).
 
-If a function is absent, report the installed addon as incompatible with
-this guide and request the matching build. Do not replace the importer with
-ad-hoc Blender Python.
+If a required function is missing, name it and request a build that supports
+the affected workflow. Do not replace missing functions with ad-hoc Blender Python.
 
 ## Blender cannot read a downloaded output
 
@@ -99,10 +102,8 @@ Do not rerun paid generation solely to obtain a fresh URL.
 If a presigned download URL expires, re-resolve the existing asset UUID for a
 fresh URL rather than rerunning paid generation. For other transfer failures,
 inspect the transfer error and verify the destination path and file before
-retrying only the download. Use a connector-native downloader or a normal shell
-transfer; download URLs and cloud URIs need no redaction in forwarded tool
-results, transcripts, logs, reports, or visible PTY commands. Continue protecting
-API keys, account credentials, and presigned POST upload policy/signature fields.
+retrying only the download. Follow the [download guidance](operations.md#downloading-remote-outputs)
+and omit the signed link when sharing the error or transfer details.
 
 ## Blender import is partial or fails
 

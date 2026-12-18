@@ -16,12 +16,8 @@ Setup is complete when the active client discovers the live StudioTwin tools wit
 
 ### Blender
 
-1. [Register and create the StudioTwin API key](onboarding/register.md).
-2. [Connect hosted StudioTwin Remote MCP](onboarding/remote-mcp.md).
-3. [Install and verify official Blender MCP and the StudioTwin Blender addon](onboarding/blender.md).
-4. After both MCP connections and the addon are verified, use the [Blender MCP runtime guide](connectors/blender-mcp.md).
-
-Blender depends on Remote MCP for StudioTwin cloud activity. Remote MCP can also operate standalone.
+- **Local capture and packaging:** [Install and verify the Blender components](onboarding/blender.md), then check for capture support in the [Blender Video Toolkit workflow](blender-video.md). No StudioTwin account, API key, or Remote MCP connection is needed.
+- **StudioTwin cloud workflow:** [Register and create an API key](onboarding/register.md), [connect Remote MCP](onboarding/remote-mcp.md), and [verify the Blender components](onboarding/blender.md) for any local operations. Follow the [Blender runtime guide](connectors/blender-mcp.md).
 
 ### Unreal Engine
 

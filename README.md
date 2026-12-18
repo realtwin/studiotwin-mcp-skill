@@ -7,7 +7,7 @@ The skill is deliberately **operating guidance, not a tool catalog**: live MCP t
 ## Connectors
 
 - **[Unreal Engine](references/connectors/ue-mcp.md)** — live, primary. StudioTwin UE plugin via Epic's Unreal MCP plugin, served locally inside the Editor.
-- **[Remote MCP](references/connectors/remote-mcp.md)** — live, host-agnostic, editor-free access to the same cloud backend. It can operate standalone and is also required by Blender.
+- **[Remote MCP](references/connectors/remote-mcp.md)** — live, host-agnostic, editor-free access to the same cloud backend. It can operate standalone and is required for StudioTwin cloud operations from Blender.
 - **[Blender](references/connectors/blender-mcp.md)** — released workflow using StudioTwin Remote MCP for cloud activity, official Blender MCP for Editor access, and the StudioTwin Blender addon for supported downloaded files. Blender motion import is in progress.
 
 ## Layout
@@ -28,7 +28,9 @@ references/
     blender-mcp.md                    # Blender orchestration and import behavior
   destinations/
     threejs.md                        # three.js and WebGPU browser delivery
-  video.md                           # video generation with one concept frame
+  video.md                           # Remote MCP video generation with one concept frame
+  ue-video.md                        # native Unreal Engine Video Toolkit workflow
+  blender-video.md                   # Blender shot capture and image-sequence packaging
   capabilities.md                    # map intent to capability family
   operations.md                      # async jobs, imports, Editor mutations
   content-guidance.md                # prompting and source preparation
@@ -40,12 +42,12 @@ references/
 Incomplete setups always start at [references/setup.md](references/setup.md), which routes the user through one ordered path:
 
 - Remote MCP: [registration/API key](references/onboarding/register.md) → Remote MCP connection → Remote MCP runtime
-- Blender: [registration/API key](references/onboarding/register.md) → Remote MCP connection → Blender components → Blender runtime
+- Blender: [Blender components](references/onboarding/blender.md) → Blender runtime; add registration and Remote MCP for cloud operations.
 - Unreal: [registration/API key](references/onboarding/register.md) → Unreal components → Unreal runtime
 
 ## Status
 
-The Unreal Engine, Remote MCP, and Blender setup routes are released and available. StudioTwin Blender motion import remains in progress. Video generation runs through Remote MCP where the connected environment exposes it. Unreal Engine and Blender video support is upcoming.
+The Unreal Engine, Remote MCP, and Blender asset-import setup routes are released. StudioTwin Blender motion import remains in progress. Video generation runs through Remote MCP where the connected environment exposes it, and natively in Unreal Engine 5.8+ when the installed StudioTwin plugin build exposes Video Toolkit. [Blender shot capture and packaging](references/blender-video.md) require a build with Video Toolkit support.
 
 ## License
 

@@ -1,8 +1,8 @@
 # Connector: Blender MCP
 
-**Status: released.** The workflow uses StudioTwin Remote MCP, official Blender MCP,
-and the StudioTwin Blender addon. Remote MCP can operate standalone; Blender
-depends on it.
+**Asset import is released.** StudioTwin Remote MCP handles cloud operations.
+The official Blender MCP and StudioTwin Blender addon handle local work. Shot
+capture and packaging require a [build with Video Toolkit support](../blender-video.md).
 
 ## What it is
 
@@ -12,8 +12,8 @@ StudioTwin reaches Blender through four cooperating parts:
 | --- | --- |
 | StudioTwin Remote MCP | Owns all StudioTwin cloud generation, uploads, cost estimates, jobs, asset resolution, and downloads. |
 | Agent | Orchestrates the live tools and securely transfers files between the hosted service and the local machine. |
-| Official Blender MCP | Runs Python in the open Blender process through `execute_blender_code`. |
-| StudioTwin Blender addon | Applies supported local files to the Blender scene through deterministic importer functions. |
+| Official Blender MCP | Provides read-only scene inspection (`get_scene_info`, `get_object_info` where exposed) and runs Python in the open Blender process through `execute_blender_code`. |
+| StudioTwin Blender addon | Imports supported local files and, in Video Toolkit builds, captures and packages frames locally. |
 
 The StudioTwin Blender addon is **not** an MCP server. It performs no network
 requests, stores no API key, and does not manage generation jobs. It accepts
@@ -47,11 +47,11 @@ current addon importer can consume after the output is downloaded.
 | --- | --- | --- | --- |
 | Motion | Human animation from text or trajectory; edit, stitch, and retarget | Import in progress; preserve and report generated outputs | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/motion-toolkit/ |
 | Environment | HDR environment maps from text or image; upscale, outpaint, and derive worlds | Apply supported `.hdr` or `.png` environment outputs; select other outputs by their actual format | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/environment-toolkit/ |
-| Mesh | 3D mesh from an image reference | Import supported `.glb` outputs | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/mesh-toolkit/ |
+| Mesh | 3D mesh from an image reference; cloud auto-rigging and retopology | Import supported `.glb` outputs (`blender-auto-rig` is a cloud rigging function, not a Blender addon importer) | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/mesh-toolkit/ |
 | Material | PBR material from texture, image, or text references | Build a new unassigned material from supported PBR texture maps | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/material-toolkit/ |
-| Audio | Sound effects from a text brief | Add supported audio outputs to the Blender sequencer | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/audio-toolkit/ |
+| Audio | Sound effects and music from a text brief; instrumental music remix/accompaniment | Add supported audio outputs to the Blender sequencer | https://docs.studiotwin.ai/docs/ue-plugin/toolkits/audio-toolkit/ |
 
-Blender video support is upcoming.
+The addon can [capture and package a shot](../blender-video.md) in Video Toolkit builds, but it has no video importer. Place generated video manually in the Video Sequence Editor; `import_audio` is not a video importer.
 
 Generation, downloading, Blender import, material assignment, scene placement,
 and rendering are separate stages. A request for one does not authorize the
@@ -66,8 +66,9 @@ others.
   supported output files, then use Blender MCP to call the matching importer.
 - **Generate and import:** complete and verify generation first, then download
   and import the supported result.
+- **Capture and package a Blender shot:** use the [Blender Video Toolkit workflow](../blender-video.md). Connect Remote MCP only if continuing into cloud operations.
 - **Ordinary Blender work:** this connector does not apply unless the request
-  involves StudioTwin generation or StudioTwin assets.
+  involves StudioTwin generation, StudioTwin assets, or Video Toolkit capture.
 
 Motion and animation generation and download are available through Remote MCP.
 StudioTwin Blender motion import is **in
@@ -78,15 +79,17 @@ progress**. Do not attempt or improvise it until the live addon exposes it.
 Before the first Blender change:
 
 1. Confirm the official Blender MCP reaches the intended open, interactive
-   Blender process. Do not use `execute_blender_code_for_cli` for an open-scene
-   import.
+   Blender process (prefer read-only `get_scene_info` / `get_object_info` when
+   exposed before running Python).
 2. Inspect the current scene and relevant target objects or collections. Never
    assume the default empty scene.
 3. Confirm `bpy.app.background` is false.
 4. Discover the enabled StudioTwin addon module. Addon modules installed through
    Blender Extensions are commonly namespaced; do not assume that bare
    `import studiotwin` resolves the installed addon.
-5. Confirm Blender and the agent can read the same absolute local paths.
+5. Confirm Blender and the agent share access to the target local file paths
+   (verify both OS path format and host filesystem visibility — an absolute path
+   on one host or container is not automatically readable by Blender on another).
 
 Do not perform these Blender checks for a generation-only request.
 
@@ -111,22 +114,27 @@ https://www.blender.org/lab/mcp-server/.
    and use the asset reference form required by the target generation schema.
    Keep the upload-session UUID separate from the completed asset UUID. When the
    live schema requires an owned-asset reference, use its canonical
-   `vpc::assets/<asset-uuid>` form; never substitute a raw S3 URI, presigned URL,
-   session UUID, or asset object.
+   `vpc::assets/<asset-uuid>` form; do not substitute a presigned URL, session
+   UUID, or asset object (use an `s3://` URI only when a live schema explicitly
+   accepts it).
 3. **Estimate and authorize.** Use the live cost information or estimation
    capability before a credit-consuming call. When an estimator accepts a
-   `functionName`, pass the exact platform operation identifier returned by the
-   live generation definition. Do not convert it to snake case or substitute an
-   MCP wrapper name. Generation authorization does not authorize Blender changes.
+   `functionName`, pass the hyphenated platform operation identifier (for
+   example `ltx25-video`, `music-remix`, `tripo-retopology`), not a snake-case
+   or prefixed MCP wrapper name — even when a tool's description omits the
+   hyphenated string. Estimates run without real asset inputs are provisional
+   and do not validate inputs; re-estimate with the real payload when possible,
+   and never substitute provider-credit figures from schema prose for the
+   StudioTwin wallet estimate. Generation authorization does not authorize
+   Blender changes.
 4. **Generate once.** Submit once and preserve every returned identifier. Label
    the submission `jobId` separately from any status, generation, or output
    `uuid`. Poll the existing job until the live response reports a terminal
    state; do not hard-code only `COMPLETE` or another spelling. Follow
    [../operations.md](../operations.md).
 5. **Resolve and download.** Enumerate and preserve every distinct job output.
-   Use a connector-native download operation or a shell transfer with the
-   returned presigned download URL. Download URLs and cloud URIs may appear in
-   reports, logs, transcripts, and visible PTY commands without redaction.
+   Use the returned link for an authorized transfer and follow the
+   [download guidance](../operations.md#downloading-remote-outputs).
    Store files at persistent absolute paths visible to Blender; its importers
    accept local file paths, not remote URLs or cloud URIs.
 6. **Select the importer.** Choose from the actual output format and meaning,
@@ -157,7 +165,11 @@ import after correcting the specific failure.
 | `import_audio(filepath, frame_start=None, channel=None, name=None)` | `.aif`, `.aiff`, `.flac`, `.mp3`, `.ogg`, `.wav` | Adds a sound strip to the current scene's sequencer. |
 
 Material map keys are exactly `albedo`, `heightmap`, `normals`, `roughness`,
-and `metalness`. Omit unavailable maps. Do not silently substitute other names.
+and `metalness`. Remote material generation uses different output role names —
+map `basecolor` → `albedo`, `normal` → `normals`, and `height` → `heightmap`
+(`roughness` and `metalness` stay unchanged), and request a Blender-supported
+format such as `png` (avoid `webp`, which `import_material` rejects). Omit
+unavailable maps and do not silently substitute other names.
 
 Import the enabled addon module before the operation:
 
@@ -202,8 +214,7 @@ report that side effect. Do not make further viewport changes without an
 explicit request.
 
 Never expose StudioTwin API keys (`st_...`), account credentials, or upload
-secrets such as presigned POST policy/signature fields. Presigned download URLs
-and cloud URIs are not secret credentials.
+secrets such as presigned POST policy/signature fields.
 
 ## Authorities
 
